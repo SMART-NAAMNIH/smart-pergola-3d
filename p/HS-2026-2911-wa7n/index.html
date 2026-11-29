@@ -15,52 +15,91 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="../../viewer/engine.js"></script>
 <script>
-// ===== بيت وليد أبو حنا — الناصرة. الحائط على z=0، الحديقة نحو z+ (بالمتر)
-M.alu.color.set(0x463c38);                       // RAL 8019
-const SL=new THREE.MeshStandardMaterial({color:0xe8d9bd,roughness:.55,metalness:.2}); // RAL 1015
-const WOOD=new THREE.MeshStandardMaterial({color:0x4a2c1c,roughness:.8});
-const GRASS=new THREE.MeshStandardMaterial({color:0xa89a68,roughness:1});
-const LEAF=new THREE.MeshStandardMaterial({color:0x4f7a3a,roughness:.9});
-const G=new THREE.Group();S.add(G);
-(function(){
- const g=G;
- const gr=new THREE.Mesh(new THREE.PlaneGeometry(30,24),GRASS);gr.rotation.x=-Math.PI/2;gr.position.set(2,0,6);gr.receiveShadow=true;g.add(gr);
- const fl=new THREE.Mesh(new THREE.PlaneGeometry(6.4,5.4),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(8,7);return t})(),roughness:.8}));
- fl.rotation.x=-Math.PI/2;fl.position.set(2.5,.02,2.6);fl.receiveShadow=true;g.add(fl);
- box(14,7.2,.45,stoneMat(14,7.2),3,3.6,-.23,g);                         // house wall
- box(14.6,.25,1.2,WOOD,3,7.25,.2,g);                                     // eave
- box(2.2,2.3,.05,M.glass,3.6,1.15,.01,g); box(2.3,.1,.08,M.dark,3.6,2.35,.03,g);   // sliding door
- box(1.0,1.3,.05,M.glass,1.4,4.6,.01,g); box(1.2,.12,.12,M.cap,1.4,3.9,.05,g);     // upper window
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.14,12,40),M.cap);ring.position.set(4.6,4.7,.05);g.add(ring);
- const rw=new THREE.Mesh(new THREE.CircleGeometry(.42,32),M.glass);rw.position.set(4.6,4.7,.03);g.add(rw);
- box(1.4,1.2,.05,M.glass,7.6,1.5,.01,g);                                 // side window
- box(.12,1.4,6,WOOD,-3.6,.7,3.5,g);
- const tr=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2.6,12),WOOD);tr.position.set(-2.2,1.3,7.4);tr.castShadow=true;g.add(tr); // cut tree
- [[-2.5,1.2,-0.5],[ -2.2,1.6,1.5],[8.2,.6,1.2],[5.9,.5,5.6]].forEach(([x,s,z])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(s*.6,14,10),LEAF);b.position.set(x,s*.5,z);b.castShadow=true;g.add(b)});
- // furniture
- box(1.8,.06,1.0,M.glass,2.5,.75,2.6,g); [[1.7,2.2],[3.3,2.2],[1.7,3.0],[3.3,3.0]].forEach(([x,z])=>box(.05,.75,.05,M.dark,x,.37,z,g));
- [[1.6,1.8],[2.5,1.8],[3.4,1.8],[1.6,3.4],[2.5,3.4],[3.4,3.4]].forEach(([x,z])=>{box(.55,.08,.55,M.cap,x,.45,z,g);box(.55,.6,.06,M.cap,x,.8,z+(z<2.6?-.27:.27),g)});
-})();
+// ===== بيت وليد أبو حنا — الناصرة. واجهة الباب المنزلق على z=0.8، الحديقة نحو z+ (بالمتر)
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+sun.position.set(-6,16,10);sun.intensity=1.25;hemi.intensity=.6;
+Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16});sun.shadow.bias=-.0004;sun.shadow.mapSize.set(4096,4096);
+M.alu.color.set(0x463c38);M.alu.roughness=.5;                              // RAL 8019
+const SL=new THREE.MeshStandardMaterial({color:0xe9dcc0,roughness:.45,metalness:.25}); // RAL 1015
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const WOOD=mat(0x4b2a1a,.75),DECK=mat(0x5a3522,.8),EAVE=mat(0x5b2f1c,.7),TILE=mat(0x6e3b2a,.7),
+ LAWN=mat(0x9c8650,1),SOIL=mat(0x8a6a4a,1),LEAF=mat(0x4d7136,.9),LEAF2=mat(0x6f8f3e,.9),BARK=mat(0x3f3024,.95),
+ IRON=mat(0x1c1c1c,.5,.4),POT=mat(0xc08a4e,.7),WHITE=mat(0xf2f0ea,.9),GREY=mat(0x9a9a98,.5,.3),CUSH=mat(0xdfe5dc,.9),CUSHD=mat(0x2f5a45,.9);
+function stone(w,h){const t=TS.clone();t.needsUpdate=true;t.repeat.set(w/2.4,h/2.4);return new THREE.MeshStandardMaterial({map:t,roughness:.92})}
+function cyl(r1,r2,h,m,x,y,z,g,seg=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+function ball(r,m,x,y,z,g,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+const G=new THREE.Group();S.add(G);const g=G;
+// ---------- ground
+const lawn=new THREE.Mesh(new THREE.PlaneGeometry(40,30),LAWN);lawn.rotation.x=-Math.PI/2;lawn.position.set(0,0,6);lawn.receiveShadow=true;g.add(lawn);
+box(9,.04,1.6,stone(9,1.6),7.2,.02,.2,g);                                  // stone path along house
+box(1.8,.03,6,SOIL,3.6,.015,4,g);                                          // planting strip
+// ---------- house: round stone tower + right wall + roofs
+const TX=1.2,TZ=-1.2,TR=2.0,HH=6.6;
+cyl(TR,TR,HH,(()=>{const m=stone(2*Math.PI*TR,HH);return m})(),TX,HH/2,TZ,g,48);
+box(2.8,2.75,.25,stone(2.8,2.75),TX,1.375,.68,g);                          // flat ground-floor face under tower
+box(2.0,2.3,.04,M.glass,TX,1.15,.82,g); box(2.1,.07,.06,GREY,TX,2.33,.83,g);[TX-1.03,TX+1.03].forEach(x=>box(.06,2.3,.06,GREY,x,1.15,.83,g));
+box(.03,2.25,.02,GREY,TX,1.15,.85,g);
+box(2.3,.2,.22,GREY,TX,2.5,.9,g);                                          // existing shade cassette
+box(.85,1.15,.08,M.glass,TX,4.4,.79,g);box(1.0,.12,.16,M.cap,TX,3.78,.82,g);box(1.05,.1,.14,M.cap,TX,5.02,.82,g); // tower window
+const wallM=stone(8,6.3);box(8,6.3,.35,wallM,7.0,3.15,-.6,g);              // right flat wall
+const rw=new THREE.Mesh(new THREE.TorusGeometry(.6,.2,14,48),M.cap);rw.position.set(5.6,4.4,-.4);g.add(rw);
+const rg=new THREE.Mesh(new THREE.CircleGeometry(.42,40),M.glass);rg.position.set(5.6,4.4,-.42);g.add(rg);
+box(1.3,1.1,.06,M.glass,5.6,1.55,-.41,g);box(1.6,.12,.2,M.cap,5.6,.95,-.36,g);box(1.6,.22,.1,M.cap,5.6,2.2,-.38,g);
+for(let i=0;i<6;i++)box(.025,1.1,.025,IRON,5.0+i*.24,1.55,-.36,g);box(1.3,.025,.025,IRON,5.6,1.8,-.36,g);box(1.3,.025,.025,IRON,5.6,1.3,-.36,g);
+// roofs with wooden eaves
+const tr=new THREE.Mesh(new THREE.ConeGeometry(TR+.6,1.6,8),TILE);tr.position.set(TX,HH+.8,TZ);tr.rotation.y=Math.PI/8;tr.castShadow=true;g.add(tr);
+cyl(TR+.62,TR+.62,.16,EAVE,TX,HH+.02,TZ,g,8).rotation.y=Math.PI/8;
+const roof=new THREE.Mesh(new THREE.CylinderGeometry(.01,2.4,8.6,3,1),TILE);roof.rotation.z=Math.PI/2;roof.position.set(7.2,HH+.3,-2.2);roof.scale.set(1,1,.9);roof.castShadow=true;g.add(roof);
+box(8.8,.16,.9,EAVE,7.2,HH-.05,-.15,g);for(let i=0;i<14;i++)box(.08,.12,.9,WOOD,3.2+i*.62,HH-.18,-.15,g);
+// ---------- left side: wooden fence, reed screen, neighbour house, plants
+for(let i=0;i<8;i++)box(.08,.14,6,WOOD,-6.8,.25+i*.18,1.5,g);[-1.5,1.5,4.4].forEach(z=>box(.12,1.6,.12,WOOD,-6.8,.8,z,g));
+for(let i=0;i<8;i++)box(4.2,.14,.06,WOOD,-4.7,.25+i*.18,-1.5,g);
+box(3.2,2.2,.05,mat(0x9a7a52,.95),-4.3,1.75,-1.3,g);                        // reed screen
+box(7,4.2,5,WHITE,-10,2.1,-6,g);box(7.4,.2,5.4,mat(0xdedad0),-10,4.25,-6,g);
+[[-3.2,-2.4,1.9],[-1.2,-2.6,2.3],[.2,-3.6,2.6],[-5.6,-2.4,1.6],[3.6,-2.2,1.2]].forEach(([x,z,h])=>{cyl(.08,.1,h,BARK,x,h/2,z,g,8);
+ for(let k=0;k<7;k++){const a=k/7*Math.PI*2;ball(.55,k%2?LEAF:LEAF2,x+Math.cos(a)*.5,h+.1,z+Math.sin(a)*.5,g,1.4,.25,.5).rotation.y=-a}});
+ball(.9,LEAF,-5.9,.6,4.6,g,1.2,.7,1);ball(.7,LEAF2,-5.6,.5,6.2,g,1,.7,1);ball(.45,LEAF2,4.2,.4,2.4,g,1,.8,1);
+// ---------- cut tree (two trunks), lamp post, octagonal table, bin, pot with sago palm
+(function(){const t=new THREE.Group();t.position.set(-3.5,0,7.0);g.add(t);
+ const a=cyl(.2,.26,2.6,BARK,-.12,1.3,0,t,14);a.rotation.z=.12;const b=cyl(.17,.24,2.9,BARK,.14,1.45,.05,t,14);b.rotation.z=-.1;
+ cyl(.32,.36,.5,BARK,0,.25,0,t,14)})();
+cyl(.05,.07,2.3,IRON,-4.4,1.15,7.6,g,10);box(.2,.3,.2,mat(0xf6ecd0,.2),-4.4,2.45,7.6,g);[[-.1,-.1],[.1,-.1],[-.1,.1],[.1,.1]].forEach(([a,b])=>box(.025,.32,.025,IRON,-4.4+a,2.45,7.6+b,g));box(.26,.04,.26,IRON,-4.4,2.62,7.6,g);const lc=new THREE.Mesh(new THREE.ConeGeometry(.2,.18,4),IRON);lc.position.set(-4.4,2.72,7.6);lc.rotation.y=Math.PI/4;g.add(lc);
+(function(){const t=new THREE.Group();t.position.set(0.2,0,7.8);g.add(t);
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.04,8),WOOD);top.position.y=.74;top.rotation.y=Math.PI/8;top.castShadow=true;t.add(top);
+ [[-.45,.6],[.45,-.6]].forEach(([x,r])=>{const l=box(.05,.85,.05,WOOD,x*.6,.37,0,t);l.rotation.z=r});
+ [[-.45,.6],[.45,-.6]].forEach(([x,r])=>{const l=box(.05,.85,.05,WOOD,0,.37,x*.6,t);l.rotation.x=r})})();
+cyl(.25,.22,.75,mat(0x202020,.6),-2.0,.375,7.4,g,16);cyl(.27,.27,.06,mat(0x202020,.6),-2.0,.78,7.4,g,16);
+cyl(.42,.3,.6,POT,2.4,.3,6.6,g,20);for(let k=0;k<10;k++){const a=k/10*Math.PI*2;const f=box(.12,.02,.75,LEAF,2.4+Math.cos(a)*.32,.82,6.6+Math.sin(a)*.32,g);f.rotation.y=-a+Math.PI/2;f.rotation.x=-.5}
+// ---------- deck + existing furniture
+box(5.2,.1,5.1,DECK,-.1,.05,3.35,g);for(let i=0;i<26;i++)box(.012,.002,5.1,mat(0x3a2015),-2.6+i*.2,.101,3.35,g);
+box(1.9,.04,1.0,M.glass,-.4,.74,3.6,g);[[-1.25,3.2],[.45,3.2],[-1.25,4],[.45,4]].forEach(([x,z])=>box(.04,.72,.04,M.dark,x,.36,z,g));
+[[-1.1,2.8,0],[-.4,2.8,0],[.3,2.8,0],[-1.1,4.45,1],[-.4,4.45,1],[.3,4.45,1]].forEach(([x,z,f])=>{const s=f?1:-1;
+ box(.56,.1,.56,CUSH,x,.5,z,g);box(.56,.7,.1,CUSHD,x,.88,z+s*.28,g);box(.5,.62,.11,CUSH,x,.88,z+s*.27,g);
+ [[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]].forEach(([a,b])=>box(.03,.45,.03,IRON,x+a,.25,z+b,g))});
+[[2.0,1.4],[2.0,2.0]].forEach(([x,z])=>{box(.55,.08,.55,mat(0x2a2522,.7),x,.48,z,g);box(.55,.55,.06,mat(0x2a2522,.7),x,.8,z-.27,g)});
 // ---------- SKYTEKS Royal (1600 Roll R173 MAX): مسطّح تماماً، شرائح 17.3 سم موازية للحائط تدور حتى 120°
 const slats=[];
-function sky(g,x0,W,D,h){
- const fh=.245,t=.16;
- box(W,fh,t,M.alu,x0+W/2,h-fh/2,t/2,g);                 // wall profile
- box(W,fh,t,M.alu,x0+W/2,h-fh/2,D-t/2,g);               // front gutter beam
- box(t,fh,D,M.alu,x0+t/2,h-fh/2,D/2,g); box(t,fh,D,M.alu,x0+W-t/2,h-fh/2,D/2,g);
- [[x0+t/2,D-t/2],[x0+W-t/2,D-t/2]].forEach(([x,z])=>box(.15,h-fh,.15,M.alu,x,(h-fh)/2,z,g)); // 2 front posts
+function sky(g,x0,W,z0,D,h){
+ const fh=.245,t=.16,z1=z0+D;
+ box(W,fh,t,M.alu,x0+W/2,h-fh/2,z0+t/2,g);                                   // wall profile
+ box(W,fh+.04,t+.04,M.alu,x0+W/2,h-fh/2-.02,z1-t/2,g);                       // front gutter beam
+ box(W-.1,.012,.02,M.dark,x0+W/2,h-.02,z1-t/2,g);                            // gutter lip line
+ box(t,fh,D,M.alu,x0+t/2,h-fh/2,z0+D/2,g);box(t,fh,D,M.alu,x0+W-t/2,h-fh/2,z0+D/2,g);
+ box(.34,.16,.22,M.alu,x0+W-t-.17,h-fh-.05,z0+.3,g);                         // Becker motor box
+ [[x0+t/2,z1-t/2],[x0+W-t/2,z1-t/2],[x0+t/2,z0+t/2]].forEach(([x,z])=>{box(.15,h-fh,.15,M.alu,x,(h-fh)/2,z,g);box(.24,.012,.24,M.alu,x,.106,z,g)});
  const n=Math.floor((D-2*t)/.173);
- for(let i=0;i<n;i++){const piv=new THREE.Group();piv.position.set(x0+W/2,h-fh/2,t+.0865+i*.173);g.add(piv);
-  const m=new THREE.Mesh(new THREE.BoxGeometry(W-2*t,.025,.17),SL);m.castShadow=m.receiveShadow=true;piv.add(m);slats.push(piv)}
- [[x0+t+.03,1],[x0+W-t-.03,1]].forEach(([x])=>{const l=box(.02,.012,D-2*t,M.led,x,h-fh-.006,D/2,g);leds.push(l)});
- const l2=box(W-2*t,.012,.02,M.led,x0+W/2,h-fh-.006,D-t-.03,g);leds.push(l2);
- [[x0+W*.3,D*.35],[x0+W*.7,D*.35],[x0+W*.3,D*.75],[x0+W*.7,D*.75]].forEach(([x,z])=>{const p=new THREE.PointLight(0xffe2b0,0,7,2);p.position.set(x,h-.6,z);g.add(p);lamps.push(p)});
+ for(let i=0;i<n;i++){const piv=new THREE.Group();piv.position.set(x0+W/2,h-.12,z0+t+.0865+i*.173);g.add(piv);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(W-2*t,.032,.168),SL);m.castShadow=m.receiveShadow=true;piv.add(m);
+  const e=new THREE.Mesh(new THREE.BoxGeometry(W-2*t,.012,.01),M.alu);e.position.set(0,.01,.084);piv.add(e);slats.push(piv)}
+ [x0+t+.02,x0+W-t-.02].forEach(x=>leds.push(box(.02,.012,D-2*t,M.led,x,h-fh-.006,z0+D/2,g)));
+ leds.push(box(W-2*t,.012,.02,M.led,x0+W/2,h-fh-.006,z1-t-.02,g));
+ [[.3,.3],[.7,.3],[.3,.75],[.7,.75]].forEach(([a,b])=>{const p=new THREE.PointLight(0xffe2b0,0,7,2);p.position.set(x0+W*a,h-.6,z0+D*b);p.castShadow=false;g.add(p);lamps.push(p)});
 }
-sky(G,0,5,5,2.8);
+sky(G,-2.6,5,.8,5,2.8);
 setOpen=function(t){slats.forEach(s=>s.rotation.x=-t*Math.PI*2/3)};
 SP.start({
- views:{all:[[-2.8,4.4,12.5],[2.6,1.6,2.2]], side:[[10.5,3.4,9],[2.4,1.8,2.4]], inside:[[6.2,1.6,7.2],[1.8,2.3,1.2]]},
- projects:[{label:'البرجولا · من حائط البيت',view:'all'}]
+ views:{all:[[-6.3,1.75,14.5],[0.2,1.5,3.0]], side:[[-11,3.0,9],[0,1.4,2.8]], inside:[[1.6,1.7,1.8],[-3.5,1.15,7.5]], top:[[-7,9,13],[0,1.2,2.5]]},
+ projects:[{label:'منظر كما في صورة الموقع',view:'all'},{label:'منظر جانبي',view:'side'},{label:'من الأعلى',view:'top'}]
 });
 </script>
 </body>
