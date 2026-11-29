@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · HS-2026-2911-G</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>كوكب · فوق البركة وجلسة الصوفا · RTS 1400 · وحدتان</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// ===== كوكب — عبد الله أبو الهيجاء: مساحة 9.5×6 م فوق البركة (8×4) وجلسة الصوفا =====
+const G=new THREE.Group();S.add(G);
+(function(){const g=G;
+ const fm=new THREE.MeshStandardMaterial({color:0xc99a7a,roughness:.9});
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(22,16),fm);fl.rotation.x=-Math.PI/2;fl.position.set(4.75,0,3);fl.receiveShadow=true;g.add(fl);
+ box(8.5,.06,4.5,M.cap,4.75,.03,2.4,g);                                   // pool coping
+ box(8,.07,4,new THREE.MeshStandardMaterial({color:0x2f6fa0,roughness:.15,metalness:.2}),4.75,.04,2.4,g); // water
+ box(8,.45,1.0,new THREE.MeshStandardMaterial({color:0xcbb99b,roughness:.9}),4.75,.22,5.3,g);           // sofa seat
+ box(8,.45,.2,new THREE.MeshStandardMaterial({color:0xb9a687,roughness:.9}),4.75,.55,5.75,g);          // sofa back
+ const wood=new THREE.MeshStandardMaterial({color:0x3a2a20,roughness:.8});
+ box(16,1.6,.06,wood,4.75,.8,-1.6,g);                                     // wooden fence
+ const cy=new THREE.MeshStandardMaterial({color:0x2f4a2a,roughness:.9});
+ [-1.5,1.5,4.5,7.5,10.5].forEach(x=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.35,4.2,10),cy);m.position.set(x,2.1,-1.2);m.castShadow=true;g.add(m)});
+ box(.5,3.2,7,stoneMat(7,3.2),-3.2,1.6,3,g);                              // side house wall
+})();
+M.alu.color.set(0x151515);
+// RTS 1400 — وحدتان 4.75×6، الأمام 2.40، الخلف 3.36 على أعمدة حديد خلفية (هيكل حر)
+M.fab.color.set(0xe9e6df);
+const hf=2.40,hb=3.36;
+rts(G,0,4.75,6,hf,hb,[{x:.06,y:0},{x:4.75,y:0}]);
+rts(G,4.75,4.75,6,hf,hb,[{x:9.44,y:0}]);
+const steel=new THREE.MeshStandardMaterial({color:0x202020,roughness:.55,metalness:.4});
+[.06,4.75,9.44].forEach(x=>box(.10,hb,.10,steel,x,hb/2,.06,G));          // rear steel posts 100x100
+box(9.5,.10,.10,steel,4.75,hb-.05,.06,G);                                // rear steel beam
+
+SP.start({
+ views:{all:[[4.75,6.2,15.5],[4.75,1.6,2.8]], side:[[15.5,4.6,9.5],[4.5,1.8,2.6]], inside:[[10.6,1.7,8.6],[3.2,1.6,1.8]]},
+ projects:[{label:'RTS 1400',view:'all'}]
+});
+</script>
+</body>
+</html>
