@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · HS-2026-2911-B</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>القدس · SKYTEKS Royal · زجاج منزلق · RAL 9005</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// ===== ساحة الزبون: حائط خلفي، بيت يساراً، جدار استنادي يميناً — بالمتر =====
+const G1=new THREE.Group();S.add(G1);
+const W=5.54,D=5.47,HB=2.95,HF=2.75;
+(function(){
+ const g=G1;
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(16,14),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(16/.8,14/.8);return t})(),roughness:.8}));
+ fl.rotation.x=-Math.PI/2;fl.position.set(2.8,0,3);fl.receiveShadow=true;g.add(fl);
+ box(W+.8,4.6,.4,stoneMat(W+.8,4.6),W/2,2.3,-.2,g);                 // back retaining wall
+ box(.75,1.0,.05,M.dark,1.9,2.8,.01,g);                             // existing vent louver
+ for(let x=-.3;x<=W+.3;x+=.12) box(.03,1.0,.03,M.dark,x,5.1,-.2,g);  // railing on top
+ box(W+.8,.05,.05,M.dark,W/2,5.6,-.2,g);
+ box(.45,6.5,D+2.5,stoneMat(D+2.5,6.5),-.22,3.25,(D+2.5)/2-.2,g);    // house wall (left)
+ box(.05,2.2,1.2,M.dark,.01,1.1,D+.9,g);                            // house door outside pergola
+ box(.5,4.6,D+2.5,stoneMat(D+2.5,4.6),W+.25,2.3,(D+2.5)/2-.2,g);     // right retaining wall
+})();
+
+// ---------- SKYTEKS Royal (1600 ROLL R173 MAX): إطار + شرائح ألمنيوم 17.3 سم تتراكم نحو الحائط
+const SL=[];const P=.173;
+(function(){const g=G1,h=2.85;
+ box(W,.245,.16,M.alu,W/2,h,.08,g); box(W,.245,.16,M.alu,W/2,h,D-.08,g);
+ box(.16,.245,D,M.alu,.08,h,D/2,g); box(.16,.245,D,M.alu,W-.08,h,D/2,g);
+ [[.08,D-.08],[W-.08,D-.08]].forEach(([x,z])=>box(.15,h-.12,.15,M.alu,x,(h-.12)/2,z,g));
+ const sm=new THREE.MeshStandardMaterial({color:0x1c1c1c,roughness:.5,metalness:.3});
+ const n=Math.ceil((D-.3)/P);
+ for(let i=0;i<n;i++){const m=box(W-.34,.03,P-.008,sm,W/2,h+.05,.16+P*(i+.5),g);SL.push(m)}
+ const lm=box(W-.4,.012,.025,M.led,W/2,h-.125,D/2,g);leds.push(lm);
+ const lp=new THREE.PointLight(0xffd9a0,0,7,2);lp.position.set(W/2,h-.5,D/2);g.add(lp);lamps.push(lp);
+})();
+setOpen=function(t){SL.forEach((m,i)=>{m.position.z=.16+P*(i+.5)*(1-t)+(.04*i+P/2)*t;m.position.y=2.9+(t>0?.004*i*t:0)})};
+
+// ---------- زجاج منزلق Sürme Plus — واجهة أمامية 545×200، 6 ألواح
+(function(){const g=G1,z=D-.05,n=6,pw=(W-.1)/n,Hg=2.0;
+ box(W-.04,.06,.12,M.alu,W/2,.03,z,g); box(W-.04,.08,.12,M.alu,W/2,Hg,z,g);
+ for(let i=0;i<n;i++){const x=.05+pw*(i+.5),dz=(i%2?.03:-.03);
+  box(pw+.02,Hg-.1,.012,new THREE.MeshStandardMaterial({color:0x9fc4d6,roughness:.05,metalness:.2,transparent:true,opacity:.28}),x,Hg/2,z+dz,g);
+  box(.03,Hg-.1,.04,M.alu,x-pw/2,Hg/2,z+dz,g)}
+})();
+
+SP.start({views:{all:[[2.8,4.4,12.5],[2.8,1.6,2.4]],side:[[2.8,8.8,10.5],[2.8,1.0,2.2]],inside:[[4.2,1.7,8.6],[2.4,2.0,2.0]]},
+ projects:[{label:'SKYTEKS Royal + زجاج',view:'all'}]});
+</script>
+</body>
+</html>
