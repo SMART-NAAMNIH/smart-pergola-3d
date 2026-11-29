@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · راضي أسدي · دير الأسد</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>دير الأسد · SKYTEKS Royal + غيوتين GCS1600 · RAL 8019</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// ===== Radi Asadi — Deir al-Asad. Units: metres. Frame colour RAL 8019 =====
+M.alu.color.set(0x3b3330);
+const SL=new THREE.MeshStandardMaterial({color:0xd9cfb8,roughness:.5,metalness:.3}); // slats RAL 1015
+const GL=new THREE.MeshStandardMaterial({color:0x8fb3c4,roughness:.05,metalness:.2,transparent:true,opacity:.38});
+const AR=new THREE.MeshStandardMaterial({color:0x8fb3c4,roughness:.05,metalness:.2,transparent:true,opacity:.5,side:THREE.DoubleSide});
+const WD=new THREE.MeshStandardMaterial({color:0x4a3322,roughness:.8});
+function floor(g,w,d,x,z){const t=TT.clone();t.needsUpdate=true;t.repeat.set(w/.8,d/.8);
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:t,roughness:.85}));
+ f.rotation.x=-Math.PI/2;f.position.set(x,0,z);f.receiveShadow=true;g.add(f)}
+// guillotine unit: 3 glass sashes in frame; open t stacks the sashes at the bottom
+const gios=[];
+function gio(g,x,y,w,h,z,rotY){const u=new THREE.Group();u.position.set(x,y,z);if(rotY)u.rotation.y=rotY;g.add(u);
+ box(w,.09,.12,M.alu,w/2,.045,0,u);box(w,.12,.12,M.alu,w/2,h-.06,0,u);
+ box(.07,h,.12,M.alu,.035,h/2,0,u);box(.07,h,.12,M.alu,w-.035,h/2,0,u);
+ const hs=(h-.21)/3,sash=[];for(let i=0;i<3;i++){const s=new THREE.Group();u.add(s);
+  box(w-.16,hs-.02,.02,GL,w/2,hs/2,0,s);box(w-.14,.035,.05,M.alu,w/2,hs-.02,0,s);box(w-.14,.035,.05,M.alu,w/2,.02,0,s);
+  s.userData={i,hs,z:(i-1)*.03};sash.push(s)}
+ gios.push({sash,h});return u}
+function fixedG(g,x,y,w,h,z,rotY){const u=new THREE.Group();u.position.set(x,y,z);if(rotY)u.rotation.y=rotY;g.add(u);
+ box(w,h,.02,GL,w/2,h/2,0,u);box(w,.06,.1,M.alu,w/2,.03,0,u);box(w,.06,.1,M.alu,w/2,h-.03,0,u);
+ box(.05,h,.1,M.alu,.025,h/2,0,u);box(.05,h,.1,M.alu,w-.025,h/2,0,u);return u}
+function setGio(t){gios.forEach(o=>o.sash.forEach(s=>{const d=s.userData;s.position.set(0,.09+d.i*d.hs*(1-t),d.z)}))}
+function archGlass(g,x,y,w,rise,z){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(w,0);
+ sh.quadraticCurveTo(w*.97,rise*1.15,w/2,rise);sh.quadraticCurveTo(w*.03,rise*1.15,0,0);
+ const m=new THREE.Mesh(new THREE.ShapeGeometry(sh,24),AR);m.position.set(x,y,z);g.add(m);
+ box(w,.05,.08,M.alu,x+w/2,y,z,g)}
+// wall along x at z=0 with openings [{x,w,sill,h,rise}]
+function wall(g,L,H,ops,th){th=th||.35;let cx=0;ops.sort((a,b)=>a.x-b.x);
+ ops.forEach(o=>{if(o.x>cx)box(o.x-cx,H,th,stoneMat(o.x-cx,H),(cx+o.x)/2,H/2,-th/2,g);
+  if(o.sill>0){box(o.w,o.sill,th,stoneMat(o.w,o.sill),o.x+o.w/2,o.sill/2,-th/2,g);box(o.w+.1,.06,th+.12,M.cap,o.x+o.w/2,o.sill+.03,-th/2+.06,g)}
+  const top=o.sill+o.h;box(o.w,H-top,th,stoneMat(o.w,H-top),o.x+o.w/2,top+(H-top)/2,-th/2,g);
+  if(o.rise)archGlass(g,o.x,top,o.w,o.rise,.02);
+  cx=o.x+o.w});
+ if(L>cx)box(L-cx,H,th,stoneMat(L-cx,H),(cx+L)/2,H/2,-th/2,g)}
+// opening filled with parts [{w,t:'g'|'f'}] at outer face z=.02
+function fill(g,o,parts){let x=o.x;parts.forEach(p=>{(p.t==='g'?gio:fixedG)(g,x,o.sill,p.w,o.h,.06);x+=p.w})}
+// SKYTEKS Slide unit (louvres parallel to wall, slide toward wall). W along x, D along z
+const sky=[];
+function skyteks(g,x0,W,D,H){const u={g:new THREE.Group(),x0,W,D,H};g.add(u.g);
+ const fh=.3;box(W,fh,.16,M.alu,x0+W/2,H+fh/2,.08,u.g);box(W,fh,.16,M.alu,x0+W/2,H+fh/2,D-.08,u.g);
+ box(.16,fh,D,M.alu,x0+.08,H+fh/2,D/2,u.g);box(.16,fh,D,M.alu,x0+W-.08,H+fh/2,D/2,u.g);
+ const l=box(W-.4,.03,.05,M.led,x0+W/2,H-.005,D/2,u.g);leds.push(l);
+ const p=new THREE.PointLight(0xffd9a0,0,9,2);p.position.set(x0+W/2,H-.5,D/2);u.g.add(p);lamps.push(p);
+ u.sl=new THREE.Group();u.g.add(u.sl);u.n=Math.ceil((D-.32)/.206);sky.push(u);return u}
+function setSky(t){sky.forEach(u=>{u.sl.clear();const pitch=.206,cl=.03;
+ for(let i=0;i<u.n;i++){const z0=.16+pitch/2+i*pitch,z=.16+pitch/2+(z0-.16-pitch/2)*(1-t)+i*cl*t;
+  box(u.W-.34,.035,pitch-.004,SL,u.x0+u.W/2,u.H+.2+(i%2)*.035*t,z,u.sl)}})}
+setOpen=function(t){setSky(t);setGio(t)};
+
+// ---------- 1  Roof floor — pergola 918.7×602 + guillotine sides (front 918.7, right 602)
+(function(){const g=new THREE.Group();S.add(g);
+ floor(g,12,9,4.6,3.5);const W=9.187,D=6.02,H=2.43;
+ box(W+.4,4,.4,stoneMat(W+.4,4),W/2-.2,2,-.2,g);                 // back wall
+ box(.4,4,D+.4,stoneMat(D+.4,4),-.2,2,D/2,g);                    // left wall
+ [1.2,2.6,4,5.4,6.8].forEach(x=>box(.35,.3,.6,WD,x,3.6,.3,g));   // wooden corbels
+ box(.12,H,.12,M.alu,W-.06,H/2,D-.06,g);box(.12,H,.12,M.alu,W/2,H/2,D-.06,g);
+ skyteks(g,0,W/2,D,H);skyteks(g,W/2,W/2,D,H);
+ const fw=W/3;for(let i=0;i<3;i++)gio(g,i*fw,0,fw,H,D+.02);
+ const sw=D/2;for(let i=0;i<2;i++)gio(g,W+.02,0,sw,H,D-i*sw,Math.PI/2);
+})();
+// ---------- 2  Floor 5 — terrace opening 557.3×275.6 (two guillotines)
+(function(){const g=new THREE.Group();g.position.set(30,0,0);S.add(g);floor(g,9,6,3.2,2.5);
+ const o={x:.5,w:5.573,sill:.95,h:2.756};wall(g,6.6,4.3,[o]);fill(g,o,[{w:o.w/2,t:'g'},{w:o.w/2,t:'g'}]);
+ [0.8,2,3.2,4.4,5.6].forEach(x=>box(.3,.3,.5,WD,x,4.1,.25,g));})();
+// ---------- 3  Floor 4 — windows 1-4
+(function(){const g=new THREE.Group();g.position.set(60,0,0);S.add(g);floor(g,24,7,10.5,2.5);
+ const o1={x:.5,w:4.41,sill:.9,h:2.06,rise:.5},o2={x:5.5,w:5.742,sill:.95,h:2.77},o3={x:12.0,w:5.77,sill:.95,h:2.74},o4={x:18.5,w:4.247,sill:.9,h:2.04,rise:.5};
+ wall(g,23.3,4.3,[o1,o2,o3,o4]);
+ fill(g,o1,[{w:4,t:'g'},{w:.41,t:'f'}]);fill(g,o2,[{w:o2.w/2,t:'g'},{w:o2.w/2,t:'g'}]);
+ fill(g,o3,[{w:o3.w/2,t:'g'},{w:o3.w/2,t:'g'}]);fill(g,o4,[{w:4,t:'g'},{w:.247,t:'f'}]);})();
+// ---------- 4  Floor 4 middle — 423.7×224
+(function(){const g=new THREE.Group();g.position.set(90,0,0);S.add(g);floor(g,8,6,2.7,2.5);
+ const o={x:.5,w:4.237,sill:.95,h:2.24};wall(g,5.3,3.6,[o]);fill(g,o,[{w:4,t:'g'},{w:.237,t:'f'}]);})();
+// ---------- 5  Floor 4 west — 444.3×226
+(function(){const g=new THREE.Group();g.position.set(110,0,0);S.add(g);floor(g,8,6,2.7,2.5);
+ const o={x:.5,w:4.443,sill:.95,h:2.26};wall(g,5.5,3.6,[o]);fill(g,o,[{w:4,t:'g'},{w:.443,t:'f'}]);})();
+// ---------- 6  Floor 4 east — 2 arched 376×183 + 191.4×218 + 185×218
+(function(){const g=new THREE.Group();g.position.set(130,0,0);S.add(g);floor(g,16,6,6.5,2.5);
+ const a={x:.5,w:3.76,sill:1.0,h:1.83,rise:.6},b={x:4.9,w:3.76,sill:1.0,h:1.83,rise:.6},c={x:9.3,w:1.914,sill:.85,h:2.18},d={x:11.8,w:1.85,sill:.85,h:2.18};
+ wall(g,14.2,3.8,[a,b,c,d]);[a,b,c,d].forEach(o=>fill(g,o,[{w:o.w,t:'g'}]));})();
+
+SP.start({
+ views:{
+  all:[[15.5,6.5,13.5],[4.2,1.4,2.8]], side:[[12.5,3.2,9],[4,1.4,3]], inside:[[1.2,1.7,1.2],[7.5,1.6,5.2]],
+  f5:[[33.2,2.6,8.5],[33.2,2.1,0]], f5b:[[37.5,2.4,6.8],[33,2.1,0]],
+  f4:[[71.6,5,22],[71.6,2.2,0]], f4b:[[62.5,2.4,6.5],[64,2.1,0]],
+  f4m:[[92.6,2.4,7.5],[92.6,2,0]], f4mb:[[95.5,2.3,5.5],[92.4,2,0]],
+  f4w:[[112.7,2.4,7.5],[112.7,2,0]], f4wb:[[115.6,2.3,5.5],[112.5,2,0]],
+  f4e:[[137.1,2.8,11.5],[137.1,2.1,0]], f4eb:[[131.5,2.4,6],[133,2.1,0]]},
+ projects:[{label:'السطح · البرجولا',view:'all'},{label:'الطابق 5',view:'f5'},{label:'الطابق 4 · الشبابيك 1–4',view:'f4'},
+  {label:'الطابق 4 · الوسط',view:'f4m'},{label:'الطابق 4 · الغرب',view:'f4w'},{label:'الطابق 4 · الشرق',view:'f4e'}],
+ labels:{open:'فتح السقف والزجاج',night:'ليلي'}
+});
+</script>
+</body>
+</html>
