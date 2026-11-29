@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · HS-2026-2911-H</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>كوكب · فوق البركة وجلسة الصوفا · SKYTEKS Pearl · 3 وحدات</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// ===== كوكب — عبد الله أبو الهيجاء: مساحة 9.5×6 م فوق البركة (8×4) وجلسة الصوفا =====
+const G=new THREE.Group();S.add(G);
+(function(){const g=G;
+ const fm=new THREE.MeshStandardMaterial({color:0xc99a7a,roughness:.9});
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(22,16),fm);fl.rotation.x=-Math.PI/2;fl.position.set(4.75,0,3);fl.receiveShadow=true;g.add(fl);
+ box(8.5,.06,4.5,M.cap,4.75,.03,2.4,g);                                   // pool coping
+ box(8,.07,4,new THREE.MeshStandardMaterial({color:0x2f6fa0,roughness:.15,metalness:.2}),4.75,.04,2.4,g); // water
+ box(8,.45,1.0,new THREE.MeshStandardMaterial({color:0xcbb99b,roughness:.9}),4.75,.22,5.3,g);           // sofa seat
+ box(8,.45,.2,new THREE.MeshStandardMaterial({color:0xb9a687,roughness:.9}),4.75,.55,5.75,g);          // sofa back
+ const wood=new THREE.MeshStandardMaterial({color:0x3a2a20,roughness:.8});
+ box(16,1.6,.06,wood,4.75,.8,-1.6,g);                                     // wooden fence
+ const cy=new THREE.MeshStandardMaterial({color:0x2f4a2a,roughness:.9});
+ [-1.5,1.5,4.5,7.5,10.5].forEach(x=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.35,4.2,10),cy);m.position.set(x,2.1,-1.2);m.castShadow=true;g.add(m)});
+ box(.5,3.2,7,stoneMat(7,3.2),-3.2,1.6,3,g);                              // side house wall
+})();
+M.alu.color.set(0x151515);
+// SKYTEKS Pearl (1400 Roll R173) — 3 وحدات 3.167×6، مسطّح بارتفاع 2.40، شرائح ألمنيوم دوّارة
+const slatM=new THREE.MeshStandardMaterial({color:0xe6d690,roughness:.5,metalness:.3});
+const H=2.40,D=6,W=9.5/3,P=.173;
+function sky(g,x0){const u={sky:true,g:new THREE.Group(),sl:[]};g.add(u.g);
+ box(W,.20,.14,M.alu,x0+W/2,H-.10,.07,u.g); box(W,.20,.14,M.alu,x0+W/2,H-.10,D-.07,u.g);
+ box(.12,.20,D,M.alu,x0+.06,H-.10,D/2,u.g); box(.12,.20,D,M.alu,x0+W-.06,H-.10,D/2,u.g);
+ const n=Math.floor((D-.2)/P);
+ for(let i=0;i<n;i++){const s=box(W-.26,.025,P-.005,slatM,x0+W/2,H-.06,.12+P/2+i*P,u.g);s.castShadow=true;u.sl.push(s)}
+ const l=box(W-.3,.02,.03,M.led,x0+W/2,H-.21,.2,u.g);leds.push(l);const l2=box(W-.3,.02,.03,M.led,x0+W/2,H-.21,D-.2,u.g);leds.push(l2);
+ const p=new THREE.PointLight(0xffd9a0,0,7,2);p.position.set(x0+W/2,H-.6,D/2);u.g.add(p);lamps.push(p);
+ units.push(u);return u}
+const _sf=setFabric;
+setFabric=function(u,t){if(!u.sky)return _sf(u,t);
+ u.sl.forEach((s,i)=>{s.rotation.x=t*Math.PI*0.5;s.position.z=.12+P/2+i*(P*(1-t)+.03*t)})};
+for(let k=0;k<3;k++)sky(G,k*W);
+[0,1,2,3].forEach(k=>{const x=Math.min(9.44,Math.max(.06,k*W));
+ box(.135,H-.2,.135,M.alu,x,(H-.2)/2,D-.07,G); box(.135,H-.2,.135,M.alu,x,(H-.2)/2,.07,G)});
+
+SP.start({
+ views:{all:[[4.75,6.2,15.5],[4.75,1.6,2.8]], side:[[15.5,4.6,9.5],[4.5,1.8,2.6]], inside:[[10.6,1.7,8.6],[3.2,1.6,1.8]]},
+ projects:[{label:'SKYTEKS Pearl',view:'all'}]
+});
+</script>
+</body>
+</html>
