@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · HS-2026-3011-F</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>مطعم نسيب · كفر ياسيف · RTS 1400 / RTS 1300 · RAL 7016</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// مطعم نسيب — كفر ياسيف. الأبعاد بالمتر. الجدار عند z=0، والبرجولا تمتد نحو z الموجب.
+M.alu.color.set(0x383e42); M.fab.color.set(0xd9d6cf);
+const G1=new THREE.Group(),G2=new THREE.Group();S.add(G1,G2);
+function floor(g,w,d,x,z){const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(w/.8,d/.8);return t})(),roughness:.8}));fl.rotation.x=-Math.PI/2;fl.position.set(x,0,z);fl.receiveShadow=true;g.add(fl)}
+const grey=new THREE.MeshStandardMaterial({color:0x8d9192,roughness:.9});
+(function(){const g=G1;
+ floor(g,16,16,4.8,6);
+ box(12,6.5,.4,grey,4.8,3.25,-.2,g);                 // واجهة المبنى
+ box(2.04,3.3,3.0,grey,1.02,1.65,1.5,g);             // غرفة الخدمات المغلقة
+ [2.8,5.0,7.2].forEach(x=>{box(1.6,2.4,.05,M.glass,x+1,1.2,.01,g)});
+ // القسم الملاصق للمبنى: RTS 1300 7.50×3.00
+ rts(g,2.04,7.5,3.0,3.45,3.70,[]);
+ // الساحة الأمامية: وحدتان RTS 1400 4.77×6.93
+ const z0=3.07; const sub=new THREE.Group();sub.position.set(0,0,z0);g.add(sub);
+ box(9.54,.25,.25,M.alu,4.77,3.6,-.05,sub);           // جسر خلفي
+ rts(sub,0,4.77,6.93,3.10,3.60,[{x:.08,y:0},{x:4.69,y:0}]);
+ rts(sub,4.77,4.77,6.93,3.10,3.60,[{x:9.46,y:0}]);
+ [0.08,9.46].forEach(x=>box(.14,3.6,.14,M.alu,x,1.8,0,sub));
+})();
+(function(){const g=G2;g.position.set(90,0,0);
+ floor(g,14,10,4,3);
+ box(10,4.2,.4,grey,4,2.1,-.2,g);                    // واجهة المحلات/المدخل
+ box(3.44,.3,1.95,grey,4.13,3.35,.975,g);             // سقف الباطون القائم
+ [2.47,5.79].forEach(x=>box(.3,3.2,.3,grey,x,1.6,1.8,g));
+ rts(g,.71,1.7,4.0,3.0,3.3,[{x:.78,y:0},{x:2.34,y:0}]);
+ rts(g,5.85,1.7,4.0,3.0,3.3,[{x:5.92,y:0},{x:7.48,y:0}]);
+ const s=new THREE.Group();s.position.set(0,0,1.95);g.add(s);
+ rts(s,2.41,3.44,2.05,3.0,3.2,[{x:2.48,y:0},{x:5.78,y:0}]);
+})();
+SP.start({
+ views:{all:[[-6.5,7.5,17],[4.8,1.8,5]], side:[[16,5.5,12],[4.8,2.2,5]], inside:[[6,1.7,9],[4,3.2,1]], ent:[[87,6.5,11.5],[94,2,1.5]]},
+ projects:[{label:'المطعم · الساحة الأمامية',view:'all'},{label:'المدخل',view:'ent'}]
+});
+</script>
+</body>
+</html>
