@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · HS-2026-3011-C/D/E</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>عكا · SKYTEKS وحدتان 8.00×3.30 + غيوتين GCS 1600 · RAL 7016 / 7047</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+M.alu.color.set(0x383e42);
+const LAM=new THREE.MeshStandardMaterial({color:0xb8bcbc,roughness:.5,metalness:.4});
+const CLAD=new THREE.MeshStandardMaterial({color:0x4a5358,roughness:.55,metalness:.25});
+const GL=new THREE.MeshStandardMaterial({color:0x9fc3cf,roughness:.05,metalness:.1,transparent:true,opacity:.28});
+const SOF=new THREE.MeshStandardMaterial({color:0xd9cdb6,roughness:.9});
+const G=new THREE.Group();S.add(G);
+const W=4.0,D=3.3,HF=2.6,HB=2.75,ZF=D;
+(function(){
+ const g=G;
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(16,8),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(16/.9,8/.9);return t})(),roughness:.8}));
+ fl.rotation.x=-Math.PI/2;fl.position.set(4,0,2.4);fl.receiveShadow=true;g.add(fl);
+ box(16,6,.3,CLAD,4,3,-.15,g);
+ for(let x=-4;x<=12;x+=1.6) box(.02,6,.02,M.dark,x,3,.01,g);
+ for(let y=1.2;y<6;y+=1.2) box(16,.02,.02,M.dark,4,y,.01,g);
+ box(1.5,2.3,.05,M.glass,2.2,1.15,.02,g);box(1.5,2.3,.05,M.glass,6.0,1.15,.02,g);
+ box(16,.25,1.2,SOF,4,3.35,.45,g);
+ box(16,.18,.3,stoneMat(16,.18),4,.09,4.05,g);
+ box(16,1.0,.03,GL,4,.68,4.05,g); box(16,.05,.06,M.cap,4,1.2,4.05,g);
+ for(let x=-3.5;x<=11.5;x+=1.5) box(.05,1.0,.06,M.cap,x,.68,4.0,g);
+})();
+const sky=[];
+function skyUnit(x0){
+ const u={g:new THREE.Group(),x0,lam:[]};G.add(u.g);
+ const H=z=>HB+(HF-HB)*z/D;
+ beam(V(x0,HB,.08),V(x0+W,HB,.08),.14,.24,M.alu,u.g);
+ beam(V(x0,HF,ZF),V(x0+W,HF,ZF),.16,.24,M.alu,u.g);
+ beam(V(x0+.07,HB,.08),V(x0+.07,HF,ZF),.14,.24,M.alu,u.g);
+ beam(V(x0+W-.07,HB,.08),V(x0+W-.07,HF,ZF),.14,.24,M.alu,u.g);
+ box(.135,HF-.12,.135,M.alu,x0+.07,(HF-.12)/2,ZF,u.g); box(.135,HF-.12,.135,M.alu,x0+W-.07,(HF-.12)/2,ZF,u.g);
+ const l=beam(V(x0+.2,HF-.13,ZF-.05),V(x0+W-.2,HF-.13,ZF-.05),.02,.02,M.led,u.g);leds.push(l);
+ const l2=beam(V(x0+.2,HB-.13,.2),V(x0+W-.2,HB-.13,.2),.02,.02,M.led,u.g);leds.push(l2);
+ const p=new THREE.PointLight(0xffd9a0,0,7,2);p.position.set(x0+W/2,HF-.5,D/2);u.g.add(p);lamps.push(p);
+ const step=.173,n=Math.floor((D-.2)/step);u.n=n;u.H=H;u.step=step;
+ for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(W-.2,.025,step*.98),LAM);m.castShadow=m.receiveShadow=true;u.g.add(m);u.lam.push(m)}
+ sky.push(u);return u}
+function guillotine(x0){
+ const z=ZF+.12,y0=.16,h=2.4,g=G;
+ box(W-.2,.06,.1,M.alu,x0+W/2,y0+.03,z,g); box(W-.2,.06,.1,M.alu,x0+W/2,y0+h-.03,z,g);
+ box(.06,h,.1,M.alu,x0+.13,y0+h/2,z,g); box(.06,h,.1,M.alu,x0+W-.13,y0+h/2,z,g);
+ [0,1,2].forEach(k=>{const yy=y0+h*k/3+h/6;box(W-.32,h/3-.06,.02,GL,x0+W/2,yy,z+(k-1)*.025,g);box(W-.32,.04,.05,M.alu,x0+W/2,y0+h*(k+1)/3,z,g)});
+}
+skyUnit(0);skyUnit(W);guillotine(0);guillotine(W);
+function setOpen(t){sky.forEach(u=>{u.lam.forEach((m,i)=>{
+  const zc=.15+u.step*(i+.5), zs=.2+i*.035, z=zc*(1-t)+zs*t;
+  m.position.set(u.x0+W/2,u.H(z)-.02,z);m.rotation.set(-Math.PI/2*Math.min(1,t*1.4)*.92,0,0)})})}
+SP.start({
+ views:{all:[[-3.2,4.4,10.5],[4,1.6,1.6]], side:[[11.5,3.6,7.5],[4,1.6,1.5]], inside:[[7.2,1.7,.5],[2.0,2.0,3.6]]},
+ projects:[{label:'منظر عام',view:'all'},{label:'منظر جانبي',view:'side'},{label:'من الداخل',view:'inside'}]
+});
+</script>
+</body>
+</html>
