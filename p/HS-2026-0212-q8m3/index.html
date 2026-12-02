@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · הדמיה · מסעדת נסיב · HS-2026-0212</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>מסעדת נסיב · כפר יאסיף · RTS 1600 / RTS 1300 · חלונות גיליוטינה · הדמיה — הריהוט והצמחייה להמחשה בלבד</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/objects/Sky.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script src="../../viewer/premium.js"></script>
+<script>
+// מסעדת נסיב — כפר יאסיף. מטרים. הקיר ב-z=0. מידות היחידות לפי הצעה HS-2026-0212 בלבד; מיקום הסגירות להמחשה.
+const X=PX.mat;
+const G1=new THREE.Group(),G2=new THREE.Group();S.add(G1,G2);
+// ---------- חלונות גיליוטינה: יחידות לאורך קו (ax,az)→(bx,bz), גובה h. כל יחידה: מסגרת, שני לוחות זכוכית מבודדת; פתיחה = הלוח העליון יורד
+const gios=[];
+function gio(g,ax,az,bx,bz,h,n){const L=Math.hypot(bx-ax,bz-az),ang=Math.atan2(bz-az,bx-ax),grp=new THREE.Group();
+ grp.position.set(ax,0,az);grp.rotation.y=-ang;g.add(grp);const w=L/n;
+ for(let i=0;i<n;i++){const x=w*i+w/2,u=new THREE.Group();u.position.x=x;grp.add(u);
+  box(w,.12,.16,M.alu,0,.06,0,u);box(w,.16,.16,M.alu,0,h-.08,0,u);                 // סף ומשקוף (תיבת המנוע)
+  box(.07,h,.14,M.alu,-w/2+.035,h/2,0,u);box(.07,h,.14,M.alu,w/2-.035,h/2,0,u);      // מסילות צד
+  const ph=(h-.32)/2,mk=y=>{const p=new THREE.Group();p.position.y=y;u.add(p);
+   const gl=box(w-.16,ph-.06,.024,M.glass,0,0,0,p);gl.castShadow=false;
+   box(w-.14,.05,.05,M.alu,0,ph/2-.025,0,p);box(w-.14,.05,.05,M.alu,0,-ph/2+.025,0,p);return p};
+  const lo=mk(.12+ph/2),hi=mk(.12+ph*1.5+.04);hi.position.z=.045;
+  gios.push({hi,y0:hi.position.y,y1:lo.position.y})}}
+function setGio(t){gios.forEach(o=>o.hi.position.y=o.y0+(o.y1-o.y0)*t);const b=document.getElementById('gw');if(b)b.classList.toggle('on',t>0)}
+(function(){const g=G1;
+ PX.plane(19,17,X.pave(19,17),4.8,0,5.2,g);                        // ריצוף המסעדה
+ PX.plane(60,4.5,X.pave(60,4.5),4.8,.005,15.9,g);                  // מדרכה
+ PX.plane(60,8,X.asph(60,8),4.8,.002,22.2,g);                      // כביש
+ box(60,.14,.25,X.pot,4.8,.07,18.2,g);                             // אבן שפה
+ box(12,6.5,9,PX.mat.stone(12,6.5),4.8,3.25,-4.7,g);               // גוף המבנה
+ box(12.3,.35,9.3,X.pot,4.8,6.67,-4.7,g);                          // מעקה גג
+ box(2.04,3.3,3.0,PX.mat.stone(3,3.3),1.02,1.65,1.5,g);            // חדר השירות הסגור
+ [3.8,6.0,8.2].forEach(x=>PX.window(g,x,1.3,1.6,2.4,.02));          // חלונות ראווה
+ [0.2,2.6,5.0,7.4,9.6].forEach(x=>PX.window(g,x,4.9,1.3,1.4,.02));  // קומה עליונה
+ // RTS 1300 7.50×3.50 — החלק הצמוד למבנה
+ rts(g,2.04,7.5,3.5,3.45,3.72,[]);
+ // RTS 1600 9.50×6.39 — חזית המסעדה, מתחילה בקצה ה-1300
+ const z0=3.5,sub=new THREE.Group();sub.position.set(0,0,z0);g.add(sub);
+ box(9.5,.26,.26,M.alu,4.79,3.32,-.02,sub);                        // קורת חיבור אחורית
+ rts(sub,.04,9.5,6.39,2.92,3.42,[{x:.11,y:0},{x:3.27,y:0},{x:6.27,y:0},{x:9.47,y:0}]);
+ [.11,9.47].forEach(x=>box(.14,3.3,.14,M.alu,x,1.65,0,sub));        // עמודים אחוריים
+ // סגירות גיליוטינה (גובה 2.60)
+ gio(g,.27,9.89,9.27,9.89,2.6,3);                                   // צד 2 — חזית: 3 × 300
+ gio(g,.04,9.89,.04,3.29,2.6,2);                                    // צד 3: 2 × 330
+ gio(g,9.54,1.89,9.54,9.89,2.6,2);                                  // צד 1: 2 × 400
+ // דלת חירום וזכוכית קבועה בצד 1 (ליד המבנה)
+ box(.16,2.3,1.06,M.alu,9.54,1.15,1.36,g);const dg=box(.03,2.12,.86,M.glass,9.54,1.12,1.36,g);dg.castShadow=false;
+ box(.06,.04,.3,X.black,9.6,1.05,1.0,g);                            // ידית בהלה
+ box(.12,.08,2.81,M.alu,9.54,2.66,1.4,g);const fg=box(.025,.84,2.77,M.glass,9.54,3.1,1.4,g);fg.castShadow=false;   // קבועה 277×100 (מעל הדלת)
+ // ריהוט להמחשה
+ [[1.9,5.6],[4.8,6.0],[7.6,5.6],[2.6,8.4],[6.9,8.4]].forEach(([x,z])=>PX.table(g,x,z,4));
+ [4.9,7.2].forEach(x=>PX.table(g,x,1.8,2));
+ PX.planter(g,-1.2,11,.5,3.2);PX.planter(g,10.8,11,.5,3.2);
+ [[-9,17,5.2],[21,19,4.8],[-6.5,2,5.6],[23,-1,5]].forEach(([x,z,h])=>PX.tree(g,x,z,h));
+})();
+(function(){const g=G2;g.position.set(90,0,0);
+ PX.plane(16,11,X.pave(16,11),4,0,3.5,g);PX.plane(40,8,X.asph(40,8),4,.002,13,g);
+ box(10,4.2,8,PX.mat.stone(10,4.2),4,2.1,-4.2,g);
+ [1.2,6.8].forEach(x=>PX.window(g,x,1.4,1.8,2.2,.02));
+ box(1.4,2.4,.08,X.frame,4.1,1.2,.03,g);
+ box(3.44,.3,1.95,X.pot,4.13,3.35,.975,g);                          // גג בטון קיים
+ [2.47,5.79].forEach(x=>box(.3,3.2,.3,X.pot,x,1.6,1.8,g));
+ // RTS 1600 6.93×2.65 — אזור הכניסה, מעל גג הבטון הקיים
+ rts(g,.67,6.93,2.65,3.62,3.95,[{x:.74,y:0},{x:7.53,y:0}]);
+ PX.planter(g,-.6,2,.5,2.4);PX.planter(g,8.6,2,.5,2.4);PX.tree(g,-3,6,4.6);PX.tree(g,11,5.5,4.2);
+})();
+SP.start({
+ views:{hero:[[-6.4,5.6,22.5],[5,2.0,6]], all:[[-6.5,7.8,20],[4.8,1.8,6]], side:[[18,5.2,15],[4.8,2.2,6]], side2:[[18.5,3.2,18],[4.6,2.0,6]],
+  front:[[4.8,2.2,19.5],[4.8,2.0,7]], inside:[[3,1.65,2.4],[6.2,2.1,12]], inside2:[[7.5,1.6,5.2],[1.5,1.6,9.5]],
+  open:[[-4.8,5.4,20.5],[5,2.4,6]], ent:[[87,6.5,11.5],[94,2,1.5]], ent2:[[87.4,3.3,12],[94,2.3,1.3]], plan:[[4.8,30,7.6],[4.8,0,7]]},
+ projects:[{label:'המסעדה · חזית',view:'hero'},{label:'הכניסה',view:'ent2'}],
+ presets:[{label:'צד',view:'side2'},{label:'מבפנים',view:'inside'}],
+ labels:{open:'פתיחת הגג',night:'לילה',reset:'איפוס'},
+ controls:{minDist:3,maxDist:30,azimuth:.6},ral:'7016'
+});
+setGio(+(Q.get('gio')||0));
+(function(){const pn=document.getElementById('panel');if(!pn||Q.get('shot'))return;
+ const b=document.createElement('button');b.id='gw';b.textContent='▭ חלונות';let t=0;b.onclick=()=>{t=t?0:1;setGio(t)};pn.insertBefore(b,document.getElementById('lt'))})();
+</script>
+</body>
+</html>
