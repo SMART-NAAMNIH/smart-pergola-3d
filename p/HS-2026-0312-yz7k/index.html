@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · הדמיה תלת־ממדית · HS-2026-0312</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>קיבוץ יזרעאל · פרגולה קונזולית מעל מטבח חוץ · SKYTEKS · לבן</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// ===== מטבח חוץ, קיבוץ יזרעאל — מידות במטרים. ציר x לאורך הקיר, z קדימה מפני הקיר =====
+M.alu.color.set(0xf3f3f1);M.alu.roughness=.45;M.alu.metalness=.25;
+const trav=new THREE.MeshStandardMaterial({color:0xd9c9a8,roughness:.85});
+const brick=new THREE.MeshStandardMaterial({color:0xb5654a,roughness:.9});
+const counter=new THREE.MeshStandardMaterial({color:0x3a3a3a,roughness:.35});
+const cab=new THREE.MeshStandardMaterial({color:0x8d8a84,roughness:.7});
+const grass=new THREE.MeshStandardMaterial({color:0x6f9a4b,roughness:1});
+const wood=new THREE.MeshStandardMaterial({color:0x7a5a3a,roughness:.8});
+const G=new THREE.Group();S.add(G);
+// ground: tiles to 3.3 m, then grass
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(9,3.3),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(9/.6,3.3/.6);return t})(),roughness:.8}));
+fl.rotation.x=-Math.PI/2;fl.position.set(2.5,0,1.65);fl.receiveShadow=true;G.add(fl);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(14,10),grass);gr.rotation.x=-Math.PI/2;gr.position.set(2.5,-.01,7);gr.receiveShadow=true;G.add(gr);
+// existing travertine wall (h 2.04, ~25 cm) from x=0.08 to the right
+box(5.6,2.04,.25,trav,0.08+2.8,1.02,-.125,G);
+box(1.2,1.6,.25,trav,-.6,.8,-.4,G); // rock garden / lower level edge behind
+// left fence
+box(.08,1.6,3.2,wood,-.12,.8,1.6,G);
+// L kitchen: 300 along wall (depth .7), 240 along left fence
+box(3.0,.86,.62,cab,1.5,.43,.35,G); box(3.0,.04,.7,counter,1.5,.88,.35,G);
+box(.62,.86,1.7,cab,.31,.43,1.55,G); box(.7,.04,1.7,counter,.35,.88,1.55,G);
+box(3.0,.5,.1,brick,1.5,1.15,.05,G); // brick wall on back of counter 0.9–1.4
+box(.1,.5,2.4,brick,.05,1.15,1.2,G);
+// taboon + chimney in corner
+box(.6,.4,.6,brick,.45,1.1,.45,G); const ch=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.5,16),M.dark);ch.position.set(.45,1.55,.45);G.add(ch);
+// existing pergola (do not touch): post on wall top right of kitchen + beam bottom at 2.65
+box(.12,.65,.12,wood,3.06,2.04+.32,-.1,G); box(.15,.2,4,wood,3.06,2.75,1.8,G);
+// ===== SKYTEKS cantilever unit 3.0 x 3.0, top of frame 2.55, frame height FH =====
+const FH=.20, TOP=2.55, W=3.0, D=3.0, X0=0, PITCH=.173;
+const u=new THREE.Group();G.add(u);
+box(W,FH,.12,M.alu,X0+W/2,TOP-FH/2,.06,u);           // rear beam along wall
+box(W,FH+.02,.14,M.alu,X0+W/2,TOP-FH/2,D-.07,u);     // front beam with gutter
+box(.14,FH+.06,D,M.alu,X0+.07,TOP-FH/2-.02,D/2,u);   // cantilever side beams (reinforced)
+box(.14,FH+.06,D,M.alu,X0+W-.07,TOP-FH/2-.02,D/2,u);
+// rear posts only: A from floor behind left corner, B short on wall top
+box(.135,TOP-FH,.135,M.alu,X0+.07,(TOP-FH)/2,-.08,u);
+box(.135,TOP-FH-2.04,.135,M.alu,X0+W-.27,2.04+(TOP-FH-2.04)/2,-.08,u);
+box(.3,.015,.3,M.dark,X0+W-.27,2.045,-.08,u);
+// LED strip on inner perimeter
+[[W/2,.16,W-.3,.02],[W/2,D-.16,W-.3,.02]].forEach(([x,z,l])=>{leds.push(box(l,.015,.03,M.led,X0+x,TOP-FH-.005,z,u))});
+[.16,W-.16].forEach(x=>leds.push(box(.03,.015,D-.3,M.led,X0+x,TOP-FH-.005,D/2,u)));
+[[.9,.9],[2.1,.9],[.9,2.1],[2.1,2.1]].forEach(([x,z])=>{const p=new THREE.PointLight(0xffd9a0,0,6,2);p.position.set(X0+x,TOP-.5,z);u.add(p);lamps.push(p)});
+// louvers spanning the width, stacked toward the front
+const lv=[];const n=Math.floor((D-.3)/PITCH);
+for(let i=0;i<n;i++){const z=.15+PITCH/2+i*PITCH;const piv=new THREE.Group();piv.position.set(X0+W/2,TOP-FH/2,z);u.add(piv);
+ const m=new THREE.Mesh(new THREE.BoxGeometry(W-.3,.028,PITCH*.96),M.alu);m.castShadow=m.receiveShadow=true;piv.add(m);lv.push(piv)}
+function setOpen(t){lv.forEach(p=>p.rotation.x=-t*Math.PI/2)}
+SP.start({
+ views:{front:[[4.9,2.4,6.6],[1.5,1.6,1.2]], side:[[6.8,2.1,2.0],[1.5,1.5,1.4]], inside:[[2.4,1.6,2.6],[1.2,2.1,.6]], top:[[3.2,6.5,5.2],[1.5,1.2,1.4]]},
+ projects:[{label:'מבט מהדשא',view:'front'},{label:'מבט צד',view:'side'},{label:'מבט מלמעלה',view:'top'},{label:'מתחת לגג',view:'inside'}],
+ labels:{open:'פתיחת הרפפות',night:'לילה'}
+});
+</script>
+</body>
+</html>
