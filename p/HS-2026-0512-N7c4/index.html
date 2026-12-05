@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · הדמיה תלת־ממדית · HS-2026-0512</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>נשר · מרפסת גג · שתי חלופות · הדמיה</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.78;S.fog=new THREE.Fog(0xbfdcf2,30,60);
+M.alu.color.set(0xf2f2ee);M.alu.roughness=.45;M.alu.metalness=.25;M.fab.color.set(0xd9d4ca);
+const GL=new THREE.MeshPhysicalMaterial({color:0xcfe3ea,roughness:.05,metalness:0,transmission:.85,transparent:true,opacity:.35,side:THREE.DoubleSide});
+const PL=new THREE.MeshStandardMaterial({color:0xcfc6b6,roughness:.85});
+const DOOR=new THREE.MeshStandardMaterial({color:0x3a3f44,roughness:.6,metalness:.3});
+// terrace: house wall at z=0 (x 0..6.6), end wall at x=6.6, glass railing at z=5.1
+function terrace(g){
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(9,8),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(9/.6,8/.6);return t})(),roughness:.75,color:0xc9b79c}));
+ fl.rotation.x=-Math.PI/2;fl.position.set(3,0,3);fl.receiveShadow=true;g.add(fl);
+ box(9.5,3.6,.3,PL,2.5,1.8,-.15,g);                       // house wall
+ box(2.4,2.5,.05,DOOR,1.6,1.25,.01,g);                     // roller shutter
+ box(.9,1.1,.05,DOOR,3.6,1.55,.01,g);                      // vent shutter
+ box(.3,3.0,5.2,PL,6.75,1.5,2.6,g);                        // end wall
+ box(6.9,.3,2.0,PL,3.3,3.05,1.0,g);                        // existing concrete overhang
+ for(let k=0;k<3;k++)for(let i=0;i<14;i++)box(.04,.04,1.6,M.alu,0.4+k*2.0+i*.12,2.88,1.0,g); // existing louvers
+ box(6.6,.14,.25,PL,3.3,.07,5.12,g);                       // curb
+ box(6.6,1.0,.03,GL,3.3,.64,5.12,g); box(6.6,.05,.08,M.alu,3.3,1.15,5.12,g); // glass railing
+}
+function slidingGlass(g,x0,x1,z,h){const n=6,w=(x1-x0)/n;
+ for(let i=0;i<n;i++){const x=x0+w*(i+.5),dz=(i%2)*.06;
+  box(w-.02,h-.1,.012,GL,x,h/2+.14,z-dz,g); box(w,.04,.04,M.alu,x,.16,z-dz,g); box(w,.04,.04,M.alu,x,h+.1,z-dz,g); box(.035,h,.04,M.alu,x-w/2+.02,h/2+.14,z-dz,g)}
+ box(x1-x0,.06,.12,M.alu,(x0+x1)/2,h+.16,z-.03,g)}
+// SKYTEKS Sapphire: projection along x from end wall (x=6.6) to x=0.6, width 3.0 (z 2.05..5.05), top 2.9
+const slats=[];
+function skyteks(g){const top=2.9,fh=.245,z0=2.05,z1=5.05,xa=.6,xb=6.6;
+ box(xb-xa,fh,.12,M.alu,(xa+xb)/2,top-fh/2,z0,g); box(xb-xa,fh,.12,M.alu,(xa+xb)/2,top-fh/2,z1,g);
+ box(.12,fh,z1-z0,M.alu,xa,top-fh/2,(z0+z1)/2,g); box(.12,fh,z1-z0,M.alu,xb-.06,top-fh/2,(z0+z1)/2,g);
+ [[xa,z0],[xa,z1]].forEach(([x,z])=>box(.135,top-fh,.135,M.alu,x,(top-fh)/2,z,g));
+ for(let x=xa+.15;x<xb-.1;x+=.173){const s=new THREE.Mesh(new THREE.BoxGeometry(.17,.03,z1-z0-.12),M.alu);s.position.set(x,top-.09,(z0+z1)/2);s.castShadow=s.receiveShadow=true;g.add(s);slats.push(s)}
+ const l1=box(xb-xa-.2,.015,.02,M.led,(xa+xb)/2,top-fh-.005,z0+.08,g),l2=box(xb-xa-.2,.015,.02,M.led,(xa+xb)/2,top-fh-.005,z1-.08,g);leds.push(l1,l2);
+ [1.8,3.6,5.4].forEach(x=>{const p=new THREE.PointLight(0xffe2b8,0,6,2);p.position.set(x,2.4,3.5);g.add(p);lamps.push(p)});
+ slidingGlass(g,.55,6.6,5.0,2.6)}
+const G1=new THREE.Group(),G2=new THREE.Group();S.add(G1,G2);
+terrace(G1);skyteks(G1);
+G2.position.set(80,0,0);terrace(G2);
+(function(){const hb=2.85,D=4.95,hf=hb-(.12*D+.24);rts(G2,.05,6.5,D,hf,hb,[{x:.1,y:0},{x:3.3,y:0},{x:6.5,y:0}]);slidingGlass(G2,.05,6.55,4.92,hf-.18)})();
+const _so=setOpen;setOpen=function(t){_so(t);slats.forEach(s=>s.rotation.z=t*Math.PI*.55)};
+SP.start({
+ views:{o1:[[-4.6,4.2,10.8],[3.2,1.6,2.6]], o2:[[75.4,4.2,10.8],[83.2,1.6,2.4]], o1in:[[5.9,1.6,.9],[1.2,2.2,4.4]], o2in:[[85.9,1.6,.9],[81.2,2.0,4.4]], o1top:[[3.6,8.5,9.5],[3.6,1.8,3.2]]},
+ projects:[{label:'חלופה 1 · SKYTEKS Sapphire',view:'o1'},{label:'חלופה 2 · RTS 1300',view:'o2'},{label:'מבט מבפנים — חלופה 1',view:'o1in'},{label:'מבט מבפנים — חלופה 2',view:'o2in'}],
+ labels:{open:'פתיחת הגג',night:'לילה'}
+});
+</script>
+</body>
+</html>
