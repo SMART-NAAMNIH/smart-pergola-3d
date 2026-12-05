@@ -37,6 +37,12 @@ function slidingGlass(g,x0,x1,z,h){const n=6,w=(x1-x0)/n;
  for(let i=0;i<n;i++){const x=x0+w*(i+.5),dz=(i%2)*.06;
   box(w-.02,h-.1,.012,GL,x,h/2+.14,z-dz,g); box(w,.04,.04,M.alu,x,.16,z-dz,g); box(w,.04,.04,M.alu,x,h+.1,z-dz,g); box(.035,h,.04,M.alu,x-w/2+.02,h/2+.14,z-dz,g)}
  box(x1-x0,.06,.12,M.alu,(x0+x1)/2,h+.16,z-.03,g)}
+function sideGlass(g,x,z0,z1,h){const n=6,w=(z1-z0)/n;
+ for(let i=0;i<n;i++){const z=z0+w*(i+.5),dx=(i%2)*.06;
+  box(.012,h-.1,w-.02,GL,x+dx,h/2+.14,z,g); box(.04,.04,w,M.alu,x+dx,.16,z,g); box(.04,.04,w,M.alu,x+dx,h+.1,z,g); box(.04,h,.035,M.alu,x+dx,h/2+.14,z-w/2+.02,g)}
+ box(.12,.06,z1-z0,M.alu,x+.03,h+.16,(z0+z1)/2,g)}
+function triGlass(g,x,z0,z1,ylow,yA,yB){const sh=new THREE.Shape();sh.moveTo(z0,ylow);sh.lineTo(z1,ylow);sh.lineTo(z1,yB);sh.lineTo(z0,yA);sh.lineTo(z0,ylow);
+ const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),GL);m.rotation.y=-Math.PI/2;m.position.set(x,0,0);g.add(m)}
 // SKYTEKS Sapphire: projection along x from end wall (x=6.6) to x=0.6, width 3.0 (z 2.05..5.05), top 2.9
 const slats=[];
 function skyteks(g){const top=2.9,fh=.245,z0=2.05,z1=5.05,xa=.6,xb=6.6;
@@ -46,11 +52,11 @@ function skyteks(g){const top=2.9,fh=.245,z0=2.05,z1=5.05,xa=.6,xb=6.6;
  for(let x=xa+.15;x<xb-.1;x+=.173){const s=new THREE.Mesh(new THREE.BoxGeometry(.17,.03,z1-z0-.12),M.alu);s.position.set(x,top-.09,(z0+z1)/2);s.castShadow=s.receiveShadow=true;g.add(s);slats.push(s)}
  const l1=box(xb-xa-.2,.015,.02,M.led,(xa+xb)/2,top-fh-.005,z0+.08,g),l2=box(xb-xa-.2,.015,.02,M.led,(xa+xb)/2,top-fh-.005,z1-.08,g);leds.push(l1,l2);
  [1.8,3.6,5.4].forEach(x=>{const p=new THREE.PointLight(0xffe2b8,0,6,2);p.position.set(x,2.4,3.5);g.add(p);lamps.push(p)});
- slidingGlass(g,.55,6.6,5.0,2.6)}
+ slidingGlass(g,.55,6.6,5.0,2.6); sideGlass(g,.55,.05,4.95,2.6)}
 const G1=new THREE.Group(),G2=new THREE.Group();S.add(G1,G2);
 terrace(G1);skyteks(G1);
 G2.position.set(80,0,0);terrace(G2);
-(function(){const hb=2.85,D=4.95,hf=hb-(.12*D+.24);rts(G2,.05,6.5,D,hf,hb,[{x:.1,y:0},{x:3.3,y:0},{x:6.5,y:0}]);slidingGlass(G2,.05,6.55,4.92,hf-.18)})();
+(function(){const hb=2.85,D=4.95,hf=hb-(.12*D+.24);rts(G2,.05,6.5,D,hf,hb,[{x:.1,y:0},{x:3.3,y:0},{x:6.5,y:0}]);slidingGlass(G2,.05,6.55,4.92,hf-.18);sideGlass(G2,.08,.05,4.85,hf-.18);triGlass(G2,.1,.05,4.85,hf-.02,hb-.1,hf+.05)})();
 const _so=setOpen;setOpen=function(t){_so(t);slats.forEach(s=>s.rotation.z=t*Math.PI*.55)};
 SP.start({
  views:{o1:[[-4.6,4.2,10.8],[3.2,1.6,2.6]], o2:[[75.4,4.2,10.8],[83.2,1.6,2.4]], o1in:[[5.9,1.6,.9],[1.2,2.2,4.4]], o2in:[[85.9,1.6,.9],[81.2,2.0,4.4]], o1top:[[3.6,8.5,9.5],[3.6,1.8,3.2]]},
