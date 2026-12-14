@@ -40,10 +40,12 @@ setOpen=function(t){slats.forEach(s=>s.rotation.x=t*Math.PI*.47)};
 box(W-P,HB,.12,MW,W/2,HB/2,0,G);
 for(let x=.6;x<W-.3;x+=1.25){box(.008,HB-.05,.125,M.dark,x+.02,HB/2,0,G)}
 box(1.0,.32,.22,MWHITE,1.15,2.0,.18,G);
-box(.9,.55,.5,MSTEEL,3.0,1.85,.3,G);
-const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.0625,.0625,.35,24),MSTEEL);pipe.position.set(3.0,2.25,.25);G.add(pipe);
-const pipe2=new THREE.Mesh(new THREE.CylinderGeometry(.0625,.0625,.5,24),MSTEEL);pipe2.rotation.x=Math.PI/2;pipe2.position.set(3.0,2.33,-.05);G.add(pipe2);
-box(.26,.26,.06,M.alu,3.0,2.33,-.3,G);for(let k=0;k<4;k++)box(.22,.012,.05,M.dark,3.0,2.25+k*.055,-.33,G);
+const MIRON=new THREE.MeshStandardMaterial({color:0x1c1c1c,roughness:.55,metalness:.4});
+box(1.0,.08,.8,M.cap,3.0,.04,.5,G);
+box(.55,.7,.45,MIRON,3.0,.43,.45,G);box(.35,.25,.02,new THREE.MeshStandardMaterial({color:0xff7a2a,emissive:0xff6010,emissiveIntensity:.8}),3.0,.45,.68,G);
+const pv=new THREE.Mesh(new THREE.CylinderGeometry(.0625,.0625,1.5,24),MIRON);pv.position.set(3.0,1.53,.45);G.add(pv);
+const ph=new THREE.Mesh(new THREE.CylinderGeometry(.0625,.0625,.75,24),MIRON);ph.rotation.x=Math.PI/2;ph.position.set(3.0,2.28,.1);G.add(ph);
+box(.26,.26,.06,M.alu,3.0,2.28,-.3,G);for(let k=0;k<4;k++)box(.22,.012,.05,M.dark,3.0,2.2+k*.055,-.33,G);
 box(.6,1.75,.65,MSTEEL,.45,.875,.45,G);
 box(1.1,.9,.6,MWOOD,1.35,.45,.42,G);box(1.12,.04,.62,MWHITE,1.35,.92,.42,G);
 box(.28,.38,.32,M.dark,1.2,1.13,.4,G);box(.2,.12,.2,MWHITE,1.55,1.0,.4,G);
@@ -58,7 +60,7 @@ function glassRun(len,horiz,fixed,panels){const g=new THREE.Group();const w=len/
   const gl=new THREE.Mesh(new THREE.BoxGeometry(horiz?w-.06:.012,h-.12,horiz?.012:w-.06),MGL);pg.add(gl);
   [[0,h/2-.04,horiz?w:0.05,.05],[0,-h/2+.04,horiz?w:0.05,.05]].forEach(([a,b])=>box(horiz?w:.05,.05,horiz?.05:w,M.alu,0,b,0,pg));
   box(.05,h,.05,M.alu,horiz?-w/2+.025:0,0,horiz?0:-w/2+.025,pg);box(.05,h,.05,M.alu,horiz?w/2-.025:0,0,horiz?0:w/2-.025,pg);
-  box(horiz?.03:.05,.3,horiz?.05:.03,M.dark,horiz?w/2-.08:0,0,horiz?0:w/2-.08,pg);
+  {const hd=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.06,16),MSTEEL);hd.rotation.x=Math.PI/2;if(!horiz)hd.rotation.set(0,0,Math.PI/2);hd.position.set(horiz?w/2-.09:.05,0,horiz?.05:w/2-.09);pg.add(hd);}
   pg.position.set(horiz?o:dz,h/2+.04,horiz?dz:o);g.add(pg)}
  fixed(g);G.add(g)}
 glassRun(D-P,false,g=>g.position.set(0,0,D/2),6);
@@ -67,7 +69,7 @@ glassRun(W-P,true,g=>g.position.set(W/2,0,D),4);
 const MPL=new THREE.MeshStandardMaterial({color:0x4f7a3a,roughness:.9});
 [[-1.2,6.2],[5.3,6.2],[-1.2,1],[5.3,1.5]].forEach(([x,z])=>{box(.5,.45,.5,M.cap,x,.22,z,G);const b=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),MPL);b.position.set(x,.8,z);G.add(b)});
 SP.start({
- views:{persp:[[-4.6,3.6,10.2],[2,1.2,2.6]], inside:[[2.0,1.6,5.0],[2.0,1.4,0]], top:[[7.5,6.2,8.5],[2,1.6,2.6]], back:[[4.8,3.2,-3.6],[2,1.6,.5]]},
+ views:{persp:[[8.2,2.6,11.5],[2,1.3,2.6]], inside:[[2.0,1.45,5.3],[2.0,1.3,0]], top:[[7.5,6.2,8.5],[2,1.6,2.6]], back:[[4.8,3.2,-3.6],[2,1.6,.5]]},
  projects:[{label:'المنظر العام',view:'persp'},{label:'من الداخل',view:'inside'},{label:'الحائط من الخارج',view:'back'}]
 });
 </script>
