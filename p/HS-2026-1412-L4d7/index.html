@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · HS-2026-1412</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>اللد · SKYTEKS Pearl 400×550 · زجاج منزلق وحائط فايبر سمنت</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+const W=4.0,D=5.5,HB=2.45,BH=.22,P=.135;
+M.alu.color.set(0x383e42);
+const MW=new THREE.MeshStandardMaterial({color:0x8a8f91,roughness:.85});
+const MWHITE=new THREE.MeshStandardMaterial({color:0xf2f2f0,roughness:.5});
+const MWOOD=new THREE.MeshStandardMaterial({color:0x8a5a35,roughness:.7});
+const MSEAT=new THREE.MeshStandardMaterial({color:0xd9d2c3,roughness:.9});
+const MSTEEL=new THREE.MeshStandardMaterial({color:0xb9bec2,roughness:.3,metalness:.8});
+const MGL=new THREE.MeshStandardMaterial({color:0x9fc3d1,roughness:.05,metalness:.1,transparent:true,opacity:.28,side:THREE.DoubleSide});
+const G=new THREE.Group();S.add(G);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(22,18),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(22/.6,18/.6);return t})(),roughness:.8}));
+fl.rotation.x=-Math.PI/2;fl.position.set(2,0,3);fl.receiveShadow=true;G.add(fl);
+box(16,6.5,.4,stoneMat(16,6.5),2,3.25,-4.2,G);
+box(1.6,2.3,.05,M.glass,-1.5,1.15,-3.98,G);box(1.2,1.2,.05,M.glass,4.5,1.6,-3.98,G);
+[[0,0],[W,0],[0,D],[W,D]].forEach(([x,z])=>box(P,HB+BH,P,M.alu,x,(HB+BH)/2,z,G));
+box(W+P,BH,P,M.alu,W/2,HB+BH/2,0,G);box(W+P,BH,P,M.alu,W/2,HB+BH/2,D,G);
+box(P,BH,D,M.alu,0,HB+BH/2,D/2,G);box(P,BH,D,M.alu,W,HB+BH/2,D/2,G);
+const slats=[],N=Math.floor((D-.1)/.173);
+for(let i=0;i<N;i++){const s=box(W-.1,.03,.165,M.alu,W/2,HB+BH-.04,.1+.173*(i+.5),G);slats.push(s)}
+const ledM=M.led;[[W/2,.09],[W/2,D-.09]].forEach(([x,z])=>{const l=box(W-.3,.02,.02,ledM,x,HB+.01,z,G);leds.push(l)});
+[[.09,D/2],[W-.09,D/2]].forEach(([x,z])=>{const l=box(.02,.02,D-.3,ledM,x,HB+.01,z,G);leds.push(l)});
+for(let k=0;k<3;k++){const p=new THREE.PointLight(0xfff0d8,0,7,2);p.position.set(W/2,HB-.3,1+k*1.8);G.add(p);lamps.push(p)}
+setOpen=function(t){slats.forEach(s=>s.rotation.x=t*Math.PI*.47)};
+box(W-P,HB,.12,MW,W/2,HB/2,0,G);
+for(let x=.6;x<W-.3;x+=1.25){box(.008,HB-.05,.125,M.dark,x+.02,HB/2,0,G)}
+box(1.0,.32,.22,MWHITE,1.15,2.0,.18,G);
+box(.9,.55,.5,MSTEEL,3.0,1.85,.3,G);
+const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.0625,.0625,.35,24),MSTEEL);pipe.position.set(3.0,2.25,.25);G.add(pipe);
+const pipe2=new THREE.Mesh(new THREE.CylinderGeometry(.0625,.0625,.5,24),MSTEEL);pipe2.rotation.x=Math.PI/2;pipe2.position.set(3.0,2.33,-.05);G.add(pipe2);
+box(.26,.26,.06,M.alu,3.0,2.33,-.3,G);for(let k=0;k<4;k++)box(.22,.012,.05,M.dark,3.0,2.25+k*.055,-.33,G);
+box(.6,1.75,.65,MSTEEL,.45,.875,.45,G);
+box(1.1,.9,.6,MWOOD,1.35,.45,.42,G);box(1.12,.04,.62,MWHITE,1.35,.92,.42,G);
+box(.28,.38,.32,M.dark,1.2,1.13,.4,G);box(.2,.12,.2,MWHITE,1.55,1.0,.4,G);
+box(1.0,.05,2.6,MWOOD,W/2,.75,3.3,G);box(.8,.72,.1,M.dark,W/2,.36,2.3,G);box(.8,.72,.1,M.dark,W/2,.36,4.3,G);
+function chair(x,z,ry){const c=new THREE.Group();box(.46,.06,.46,MSEAT,0,.46,0,c);box(.46,.5,.06,MSEAT,0,.72,-.2,c);
+ [[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].forEach(([a,b])=>box(.03,.44,.03,M.dark,a,.22,b,c));c.position.set(x,0,z);c.rotation.y=ry;G.add(c)}
+for(let k=0;k<4;k++){chair(W/2-.85,2.4+k*.6,Math.PI/2);chair(W/2+.85,2.4+k*.6,-Math.PI/2)}
+chair(W/2,1.65,0);chair(W/2,4.95,Math.PI);
+function glassRun(len,horiz,fixed,panels){const g=new THREE.Group();const w=len/panels,h=HB-.04;
+ box(horiz?len:.06,.05,horiz?.06:len,M.alu,0,.025,0,g);box(horiz?len:.06,.06,horiz?.06:len,M.alu,0,HB-.03,0,g);
+ for(let i=0;i<panels;i++){const o=-len/2+w*(i+.5),dz=(i%2?.025:-.025);const pg=new THREE.Group();
+  const gl=new THREE.Mesh(new THREE.BoxGeometry(horiz?w-.06:.012,h-.12,horiz?.012:w-.06),MGL);pg.add(gl);
+  [[0,h/2-.04,horiz?w:0.05,.05],[0,-h/2+.04,horiz?w:0.05,.05]].forEach(([a,b])=>box(horiz?w:.05,.05,horiz?.05:w,M.alu,0,b,0,pg));
+  box(.05,h,.05,M.alu,horiz?-w/2+.025:0,0,horiz?0:-w/2+.025,pg);box(.05,h,.05,M.alu,horiz?w/2-.025:0,0,horiz?0:w/2-.025,pg);
+  box(horiz?.03:.05,.3,horiz?.05:.03,M.dark,horiz?w/2-.08:0,0,horiz?0:w/2-.08,pg);
+  pg.position.set(horiz?o:dz,h/2+.04,horiz?dz:o);g.add(pg)}
+ fixed(g);G.add(g)}
+glassRun(D-P,false,g=>g.position.set(0,0,D/2),6);
+glassRun(D-P,false,g=>g.position.set(W,0,D/2),6);
+glassRun(W-P,true,g=>g.position.set(W/2,0,D),4);
+const MPL=new THREE.MeshStandardMaterial({color:0x4f7a3a,roughness:.9});
+[[-1.2,6.2],[5.3,6.2],[-1.2,1],[5.3,1.5]].forEach(([x,z])=>{box(.5,.45,.5,M.cap,x,.22,z,G);const b=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),MPL);b.position.set(x,.8,z);G.add(b)});
+SP.start({
+ views:{persp:[[-4.6,3.6,10.2],[2,1.2,2.6]], inside:[[2.0,1.6,5.0],[2.0,1.4,0]], top:[[7.5,6.2,8.5],[2,1.6,2.6]], back:[[4.8,3.2,-3.6],[2,1.6,.5]]},
+ projects:[{label:'المنظر العام',view:'persp'},{label:'من الداخل',view:'inside'},{label:'الحائط من الخارج',view:'back'}]
+});
+</script>
+</body>
+</html>
