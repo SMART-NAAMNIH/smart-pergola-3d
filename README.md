@@ -11,3 +11,6 @@
 | HS-2026-2909-D | عكا | `p/HS-2026-2909-D-1f75/` | https://smart-naamnih.github.io/smart-pergola-3d/p/HS-2026-2909-D-1f75/ |
 | HS-2026-2909-E | جديدة | `p/HS-2026-2909-E-56ab/` | https://smart-naamnih.github.io/smart-pergola-3d/p/HS-2026-2909-E-56ab/ |
 | HS-2026-1811 | المغار — Zip شفاف | `p/HS-2026-1811-k7z2/` | https://smart-naamnih.github.io/smart-pergola-3d/p/HS-2026-1811-k7z2/ |
+| HS-2026-1612 | חולון / בני ברק — SKYTEKS Pearl (4 פרגולות) | `p/HS-2026-1612-holv/` | https://smart-naamnih.github.io/smart-pergola-3d/p/HS-2026-1612-holv/ |
+| HS-2026-1612-B | מרכז / ירושלים — SKYTEKS Emerald + ZIP | `p/HS-2026-1612-B-6wli/` | https://smart-naamnih.github.io/smart-pergola-3d/p/HS-2026-1612-B-6wli/ |
+| HS-2026-1612-C | פלד — מרפסת 7×7.3 SKYTEKS Emerald | `p/HS-2026-1612-C-vj9f/` | https://smart-naamnih.github.io/smart-pergola-3d/p/HS-2026-1612-C-vj9f/ |

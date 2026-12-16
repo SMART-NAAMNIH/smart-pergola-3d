@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · הדמיה תלת־ממדית · HS-2026-1612-B</title>
+<link rel="stylesheet" href="../../viewer/viewer.css"></head><body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>פרויקט א׳ (מרכז) · פרויקט ב׳ (ירושלים) · SKYTEKS Emerald Slide S206 + ZIP · RAL 7016</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// SKYTEKS unit builder (Roll = rotating slats, Slide = slats that gather to the back)
+const SKY=[];
+setOpen=function(t){SKY.forEach(f=>f(t))};
+function sky(g,o){ // o:{x0,z0,W,D,H,mods,wall,type,P}
+ const {x0=0,z0=0,W,D,H=2.5,mods=1,wall=false,type='roll'}=o, P=o.P||(type==='slide'?.206:.173), fr=.2, pw=.15;
+ const mw=W/mods;
+ // posts: wall-mounted -> front only; free -> front & back
+ const px=o.posts||[...Array(mods+1).keys()].map(i=>i*mw);
+ px.forEach(x=>{box(pw,H,pw,M.alu,x0+x,H/2,z0+D,g); if(!wall)box(pw,H,pw,M.alu,x0+x,H/2,z0,g)});
+ box(W+pw,fr,pw,M.alu,x0+W/2,H-fr/2,z0+D,g); box(W+pw,fr,pw,M.alu,x0+W/2,H-fr/2,z0,g);
+ for(let m=0;m<=mods;m++)box(pw*.8,fr,D,M.alu,x0+m*mw,H-fr/2,z0+D/2,g);
+ const sm=new THREE.MeshStandardMaterial({color:o.slat||0x3a3f44,roughness:.7,metalness:.15});
+ const n=Math.floor((D-.1)/P), sl=[];
+ for(let m=0;m<mods;m++)for(let i=0;i<n;i++){const z=z0+.07+P*(i+.5);
+  const s=box(mw-.14,.022,P-.004,sm,x0+mw*(m+.5),H-.06,z,g);s.userData={z};sl.push(s)}
+ for(let m=0;m<mods;m++){const l=box(mw-.4,.012,.03,M.led,x0+mw*(m+.5),H-fr-.005,z0+D/2,g);leds.push(l);
+  const p=new THREE.PointLight(0xffd9a0,0,7,2);p.position.set(x0+mw*(m+.5),H-.5,z0+D/2);g.add(p);lamps.push(p)}
+ SKY.push(t=>sl.forEach((s,i)=>{const z=s.userData.z;
+  if(type==='slide'){const k=(z-z0)/D;s.position.z=z-(z-z0-.05-k*.25)*t;s.position.y=H-.06-t*.02*(i%2)}
+  else{s.rotation.x=t*Math.PI/2;s.position.y=H-.06-t*.06}}));
+}
+function zip(g,a,b,H,drop){ // fabric screen between points a,b (x,z), drop 0..1
+ const L=Math.hypot(b.x-a.x,b.z-a.z),ang=Math.atan2(b.x-a.x,b.z-a.z),h=(H-.25)*drop;
+ const fm=new THREE.MeshStandardMaterial({color:0x2b2f33,roughness:.9,transparent:true,opacity:.72,side:THREE.DoubleSide});
+ const m=box(.01,h,L-.12,fm,(a.x+b.x)/2,H-.25-h/2,(a.z+b.z)/2,g);m.rotation.y=ang;m.castShadow=false;
+ const c=box(.12,.14,L,M.alu,(a.x+b.x)/2,H-.27,(a.z+b.z)/2,g);c.rotation.y=ang;
+}
+function floor(g,w,d,x,z,col){const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(w/.8,d/.8);return t})(),roughness:.8,color:col||0xcfd3d4}));
+ fl.rotation.x=-Math.PI/2;fl.position.set(x,0,z);fl.receiveShadow=true;g.add(fl)}
+
+M.alu.color.set(0x383e42); // RAL 7016 אפור גרפיט
+const g=new THREE.Group();S.add(g);
+floor(g,9,6,2.45,1.6,0xd8d2c6);
+box(9,6,.3,stoneMat(9,6),2.45,3,-.15,g);                   // קיר הבניין — מרפסת קומה 3
+sky(g,{x0:0,z0:0,W:4.9,D:3.2,H:2.6,mods:2,wall:true,type:'slide',posts:[0,4.9],slat:0x383e42});
+zip(g,{x:0,z:3.2},{x:2.45,z:3.2},2.6,.55);zip(g,{x:2.45,z:3.2},{x:4.9,z:3.2},2.6,.55);
+zip(g,{x:0,z:0},{x:0,z:3.2},2.6,.55);zip(g,{x:4.9,z:0},{x:4.9,z:3.2},2.6,.55);
+const g2=new THREE.Group();S.add(g2);g2.position.set(40,0,0);
+floor(g2,14,9,4.25,2.5);box(14,4,.3,stoneMat(14,4),4.25,2,-.15,g2);
+sky(g2,{x0:0,z0:0,W:8.5,D:5,H:2.6,mods:2,wall:true,type:'slide',posts:[0,4.25,8.5],slat:0x383e42});
+[[0,2.83],[2.83,5.67],[5.67,8.5]].forEach(([a,b])=>zip(g2,{x:a,z:5},{x:b,z:5},2.6,.55));
+[[0,2.5],[2.5,5]].forEach(([a,b])=>{zip(g2,{x:0,z:a},{x:0,z:b},2.6,.55);zip(g2,{x:8.5,z:a},{x:8.5,z:b},2.6,.55)});
+SP.start({views:{a:[[8.5,4.2,10],[2.45,1.5,1.6]],b:[[51,6,15],[44.25,1.5,2.5]]},
+ projects:[{label:'פרויקט א׳ — מרכז',view:'a'},{label:'פרויקט ב׳ — ירושלים',view:'b'}],labels:{open:'פתיחת הגג',night:'לילה'},controls:{maxDist:30}});
+
+</script></body></html>

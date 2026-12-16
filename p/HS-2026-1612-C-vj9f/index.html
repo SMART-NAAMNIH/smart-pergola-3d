@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · הדמיה תלת־ממדית · HS-2026-1612-C</title>
+<link rel="stylesheet" href="../../viewer/viewer.css"></head><body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>מרפסת 7.00×7.30 · SKYTEKS Emerald Slide S206 · הדמיה — הצבע לבחירה</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// SKYTEKS unit builder (Roll = rotating slats, Slide = slats that gather to the back)
+const SKY=[];
+setOpen=function(t){SKY.forEach(f=>f(t))};
+function sky(g,o){ // o:{x0,z0,W,D,H,mods,wall,type,P}
+ const {x0=0,z0=0,W,D,H=2.5,mods=1,wall=false,type='roll'}=o, P=o.P||(type==='slide'?.206:.173), fr=.2, pw=.15;
+ const mw=W/mods;
+ // posts: wall-mounted -> front only; free -> front & back
+ const px=o.posts||[...Array(mods+1).keys()].map(i=>i*mw);
+ px.forEach(x=>{box(pw,H,pw,M.alu,x0+x,H/2,z0+D,g); if(!wall)box(pw,H,pw,M.alu,x0+x,H/2,z0,g)});
+ box(W+pw,fr,pw,M.alu,x0+W/2,H-fr/2,z0+D,g); box(W+pw,fr,pw,M.alu,x0+W/2,H-fr/2,z0,g);
+ for(let m=0;m<=mods;m++)box(pw*.8,fr,D,M.alu,x0+m*mw,H-fr/2,z0+D/2,g);
+ const sm=new THREE.MeshStandardMaterial({color:o.slat||0x3a3f44,roughness:.7,metalness:.15});
+ const n=Math.floor((D-.1)/P), sl=[];
+ for(let m=0;m<mods;m++)for(let i=0;i<n;i++){const z=z0+.07+P*(i+.5);
+  const s=box(mw-.14,.022,P-.004,sm,x0+mw*(m+.5),H-.06,z,g);s.userData={z};sl.push(s)}
+ for(let m=0;m<mods;m++){const l=box(mw-.4,.012,.03,M.led,x0+mw*(m+.5),H-fr-.005,z0+D/2,g);leds.push(l);
+  const p=new THREE.PointLight(0xffd9a0,0,7,2);p.position.set(x0+mw*(m+.5),H-.5,z0+D/2);g.add(p);lamps.push(p)}
+ SKY.push(t=>sl.forEach((s,i)=>{const z=s.userData.z;
+  if(type==='slide'){const k=(z-z0)/D;s.position.z=z-(z-z0-.05-k*.25)*t;s.position.y=H-.06-t*.02*(i%2)}
+  else{s.rotation.x=t*Math.PI/2;s.position.y=H-.06-t*.06}}));
+}
+function zip(g,a,b,H,drop){ // fabric screen between points a,b (x,z), drop 0..1
+ const L=Math.hypot(b.x-a.x,b.z-a.z),ang=Math.atan2(b.x-a.x,b.z-a.z),h=(H-.25)*drop;
+ const fm=new THREE.MeshStandardMaterial({color:0x2b2f33,roughness:.9,transparent:true,opacity:.72,side:THREE.DoubleSide});
+ const m=box(.01,h,L-.12,fm,(a.x+b.x)/2,H-.25-h/2,(a.z+b.z)/2,g);m.rotation.y=ang;m.castShadow=false;
+ const c=box(.12,.14,L,M.alu,(a.x+b.x)/2,H-.27,(a.z+b.z)/2,g);c.rotation.y=ang;
+}
+function floor(g,w,d,x,z,col){const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(w/.8,d/.8);return t})(),roughness:.8,color:col||0xcfd3d4}));
+ fl.rotation.x=-Math.PI/2;fl.position.set(x,0,z);fl.receiveShadow=true;g.add(fl)}
+
+M.alu.color.set(0x383e42);
+const g=new THREE.Group();S.add(g);
+floor(g,9,9,3.5,3.65,0xd8d2c6);
+box(7.6,3.4,.3,stoneMat(7.6,3.4),3.5,1.7,-.15,g);           // קיר עם דלתות
+[1.6,3.5,5.4].forEach(x=>box(1,2.2,.05,M.glass||M.alu,x,1.1,.02,g));
+box(.3,3.4,7.3,stoneMat(7.3,3.4),-.15,1.7,3.65,g);box(.3,3.4,7.3,stoneMat(7.3,3.4),7.15,1.7,3.65,g);  // קירות צד
+sky(g,{x0:0,z0:0,W:7,D:7.3,H:3.0,mods:2,wall:true,type:'slide',posts:[0,3.5,7],slat:0x383e42});
+SP.start({views:{all:[[3.5,9,15],[3.5,1.6,3.6]],in:[[12,6,12],[3.5,1.6,3.6]]},
+ projects:[{label:'המרפסת',view:'all'},{label:'מבט צד',view:'in'}],labels:{open:'פתיחת הגג',night:'לילה'},controls:{maxDist:30}});
+
+</script></body></html>
