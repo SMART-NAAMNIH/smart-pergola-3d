@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · HS-2026-2012</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>عكا · SKYTEKS Slide + غيوتين GCS 1600 · ثلاث مناطق</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// ===== المشهد: شرفة شقة عالية — الأبعاد بالمتر. SKYTEKS مسطّح (ارتفاع الأمام = ارتفاع الحائط) =====
+const clad=new THREE.MeshStandardMaterial({color:0x9a9c9c,roughness:.7});
+const floorM=new THREE.MeshStandardMaterial({color:0xc9c6c0,roughness:.85});
+const panelM=new THREE.MeshStandardMaterial({color:0x2a2d30,roughness:.5,metalness:.4});
+const gl=new THREE.MeshStandardMaterial({color:0x9fc3d0,roughness:.05,metalness:.2,transparent:true,opacity:.28});
+const rail=new THREE.MeshStandardMaterial({color:0xbfe0e8,roughness:.05,transparent:true,opacity:.22});
+// وحدة SKYTEKS Slide: ألواح 20.6 سم موازية للحائط تنجمع نحو الحائط عند الفتح
+function sky(g,x0,W,D,h,posts){
+ const u={sky:true,g:new THREE.Group(),x0,W,D,hf:h,hb:h};g.add(u.g);
+ box(W,.2,.14,M.alu,x0+W/2,h+.1,.07,u.g);                 // بروفيل الحائط
+ box(W+.04,.24,.16,M.alu,x0+W/2,h+.1,D,u.g);              // الجسر الأمامي
+ box(.12,.22,D,M.alu,x0+.06,h+.1,D/2,u.g); box(.12,.22,D,M.alu,x0+W-.06,h+.1,D/2,u.g);
+ const l=box(W-.3,.012,.03,M.led,x0+W/2,h-.02,D-.15,u.g);leds.push(l);
+ const p=new THREE.PointLight(0xffd9a0,0,6,2);p.position.set(x0+W/2,h-.5,D/2);u.g.add(p);lamps.push(p);
+ posts.forEach(px=>box(.15,h,.15,M.alu,px,h/2,D,u.g));
+ u.n=Math.max(1,Math.round((D-.2)/.206));u.fab=new THREE.Group();u.g.add(u.fab);units.push(u);return u}
+function skyPanels(u,t){u.fab.clear();const step=(u.D-.2)/u.n,pack=.05;
+ for(let i=0;i<u.n;i++){const z0=.14+step*i,z=z0*(1-t)+(.14+pack*i)*t;
+  box(u.W-.26,.05,step-.01,panelM,u.x0+u.W/2,u.hf+.16,z+step/2,u.fab)}}
+const _sf=setFabric;setFabric=function(u,t){if(u.sky)return skyPanels(u,t);_sf(u,t)};
+// غيوتين: إطار + زجاج 20 ملم
+function gio(g,x,z,w,h,rot,parts){const gr=new THREE.Group();gr.position.set(x,0,z);gr.rotation.y=rot||0;g.add(gr);
+ const n=parts||1,pw=w/n;for(let k=0;k<n;k++){const cx=-w/2+pw*(k+.5);
+  box(pw-.06,h-.14,.03,gl,cx,h/2,0,gr);box(.06,h,.09,M.alu,cx-pw/2+.03,h/2,0,gr);box(.06,h,.09,M.alu,cx+pw/2-.03,h/2,0,gr);
+  box(pw,.07,.09,M.alu,cx,h*.52,0,gr);}
+ box(w,.08,.1,M.alu,0,.04,0,gr);box(w,.1,.12,M.alu,0,h-.05,0,gr);return gr}
+function fixedG(g,x,z,w,h,y0,rot){const gr=new THREE.Group();gr.position.set(x,y0||0,z);gr.rotation.y=rot||0;g.add(gr);
+ box(w,h,.03,gl,0,h/2,0,gr);box(w,.05,.06,M.alu,0,h,0,gr);box(w,.05,.06,M.alu,0,0,0,gr);return gr}
+function base(g,w,d,wallH){box(w+3,.2,d+1.5,floorM,w/2,-.1,d/2+.5,g);box(w+3,wallH,.3,clad,w/2,wallH/2,-.15,g)}
+// ---------- المنطقة 1: الشرفة الرئيسية 10.63 × 4.10 — ثلاث وحدات Slide
+const G1=new THREE.Group(),G2=new THREE.Group(),G3=new THREE.Group();S.add(G1,G2,G3);
+(function(){const g=G1,W=10.63,D=4.10,h=2.75,w=W/3;base(g,W,D,6.2);
+ box(2.4,2.3,.05,M.glass,6.4,1.15,.01,g);box(1.6,1.2,.05,M.glass,2.2,1.7,.01,g);
+ box(.3,6.2,D+.8,clad,-.15,3.1,D/2+.2,g);                         // جدار جانبي
+ for(let i=0;i<3;i++)sky(g,w*i,w,D,h,i==0?[w*.04,w-.02]:i==1?[w-.02]:[w-.02,W-.08]);
+ for(let i=0;i<3;i++)gio(g,w*i+w/2,D+.02,w-.04,h,0,2);             // ثلاث فتحات أمامية
+ gio(g,W+.02,D/2,4.0,h,Math.PI/2,2);                              // الجانب
+})();
+// ---------- المنطقة 2: 3.29 × 1.71 + غيوتين أمامي 3.29 × 2.56
+(function(){const g=G2;g.position.set(30,0,0);const W=3.29,D=1.71,h=2.56;base(g,W,D,5.5);
+ box(.3,5.5,D+.5,clad,-.15,2.75,D/2,g);box(.3,5.5,D+.5,clad,W+.15,2.75,D/2,g);
+ sky(g,0,W,D,h,[]);gio(g,W/2,D+.02,W-.04,h,0,2);})();
+// ---------- المنطقة 3: الممر 4.45 × 0.84 + غيوتين 2.20 × 2 + زجاج ثابت 0.84
+(function(){const g=G3;g.position.set(50,0,0);const W=4.45,D=.84,h=2.56;base(g,W,D,5.5);
+ box(.3,5.5,D+.5,clad,-.15,2.75,D/2,g);
+ sky(g,0,W,D,h,[]);gio(g,1.11,D+.02,2.18,h,0,1);gio(g,3.33,D+.02,2.18,h,0,1);
+ fixedG(g,W+.02,D/2,.84,h,0,Math.PI/2);
+ fixedG(g,W/2,D+.02,3.63,.30,h+.25,0);                            // زجاج ثابت 363×30 فوق الواجهة
+})();
+SP.start({
+ views:{p1:[[-3.5,4.8,12.5],[5.3,1.6,2]], p1side:[[15.5,4.2,9],[5.3,1.6,2]], p2:[[34.6,3.6,6.2],[31.6,1.4,.8]], p3:[[55.2,3.4,5.6],[52.2,1.4,.4]]},
+ projects:[{label:'الشرفة الرئيسية',view:'p1'},{label:'شرفة 329',view:'p2'},{label:'الممر 445',view:'p3'}]
+});
+</script>
+</body>
+</html>
