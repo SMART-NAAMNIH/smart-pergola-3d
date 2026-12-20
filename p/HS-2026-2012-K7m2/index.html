@@ -46,7 +46,7 @@ function fixedG(g,x,z,w,h,y0,rot){const gr=new THREE.Group();gr.position.set(x,y
 function base(g,w,d,wallH){box(w+3,.2,d+1.5,floorM,w/2,-.1,d/2+.5,g);box(w+3,wallH,.3,clad,w/2,wallH/2,-.15,g)}
 // ---------- المنطقة 1: الشرفة الرئيسية 10.63 × 4.10 — ثلاث وحدات Slide
 const G1=new THREE.Group(),G2=new THREE.Group(),G3=new THREE.Group();S.add(G1,G2,G3);
-(function(){const g=G1,W=10.63,D=4.10,h=2.75,w=W/3;base(g,W,D,6.2);
+(function(){const g=G1,W=10.63,D=4.10,h=2.57,w=W/3;base(g,W,D,6.2);
  box(2.4,2.3,.05,M.glass,6.4,1.15,.01,g);box(1.6,1.2,.05,M.glass,2.2,1.7,.01,g);
  box(.3,6.2,D+.8,clad,-.15,3.1,D/2+.2,g);                         // جدار جانبي
  for(let i=0;i<3;i++)sky(g,w*i,w,D,h,i==0?[w*.04,w-.02]:i==1?[w-.02]:[w-.02,W-.08]);
@@ -54,13 +54,13 @@ const G1=new THREE.Group(),G2=new THREE.Group(),G3=new THREE.Group();S.add(G1,G2
  gio(g,W+.02,D/2,4.0,h,Math.PI/2,2);                              // الجانب
 })();
 // سقف ثابت 3.63×0.30 و1.60×0.30 (القطع الصغيرة المعلّمة في المخطط)
-(function(){const g=G1;box(3.63,.08,.30,M.alu,10.63-3.63/2,2.75+.22,4.10+.30/2+.08,g);box(1.60,.08,.30,M.alu,.8,2.75+.22,4.10+.30/2+.08,g)})();
+(function(){const g=G1;box(3.63,.08,.30,M.alu,10.63-3.63/2,2.57+.22,4.10+.30/2+.08,g);box(1.60,.08,.30,M.alu,.8,2.57+.22,4.10+.30/2+.08,g)})();
 // ---------- المنطقة 2: 3.29 × 1.71 + غيوتين أمامي 3.29 × 2.56
-(function(){const g=G2;g.position.set(30,0,0);const W=3.29,D=1.71,h=2.56;base(g,W,D,5.5);
+(function(){const g=G2;g.position.set(30,0,0);const W=3.29,D=1.71,h=2.57;base(g,W,D,5.5);
  box(.3,5.5,D+.5,clad,-.15,2.75,D/2,g);box(.3,5.5,D+.5,clad,W+.15,2.75,D/2,g);
  sky(g,0,W,D,h,[]);gio(g,W/2,D+.02,W-.04,h,0,2);})();
 // ---------- المنطقة 3: الممر 4.45 × 0.84 + غيوتين 2.20 × 2 + زجاج ثابت 0.84
-(function(){const g=G3;g.position.set(50,0,0);const W=4.45,D=.84,h=2.56;base(g,W,D,5.5);
+(function(){const g=G3;g.position.set(50,0,0);const W=4.45,D=.84,h=2.57;base(g,W,D,5.5);
  box(.3,5.5,D+.5,clad,-.15,2.75,D/2,g);
  sky(g,0,W,D,h,[]);gio(g,1.11,D+.02,2.18,h,0,1);gio(g,3.33,D+.02,2.18,h,0,1);
  fixedG(g,W+.02,D/2,.84,h,0,Math.PI/2);
