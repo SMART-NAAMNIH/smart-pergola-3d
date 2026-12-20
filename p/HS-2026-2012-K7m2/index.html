@@ -9,18 +9,35 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="bar"><div><b>SMART</b> Pergola<small>عكا · SKYTEKS Slide + غيوتين GCS 1600 · ثلاث مناطق</small></div></div>
+<div class="bar"><div><b>SMART</b> Pergola<small>عكا · SKYTEKS Slide + غيوتين GCS 1600 · RAL 9005 / 7047</small></div></div>
 <div class="panel" id="panel"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="../../viewer/engine.js"></script>
 <script>
 // ===== المشهد: شرفة شقة عالية — الأبعاد بالمتر. SKYTEKS مسطّح (ارتفاع الأمام = ارتفاع الحائط) =====
-const clad=new THREE.MeshStandardMaterial({color:0x9a9c9c,roughness:.7});
-const floorM=new THREE.MeshStandardMaterial({color:0xc9c6c0,roughness:.85});
-const panelM=new THREE.MeshStandardMaterial({color:0x2a2d30,roughness:.5,metalness:.4});
-const gl=new THREE.MeshStandardMaterial({color:0x9fc3d0,roughness:.05,metalness:.2,transparent:true,opacity:.28});
-const rail=new THREE.MeshStandardMaterial({color:0xbfe0e8,roughness:.05,transparent:true,opacity:.22});
+// خامات واقعية: كسوة ألواح رمادية بفواصل داكنة، بلاط فاتح، بحر ومدينة في الأسفل (طابق عالٍ)
+function cladTex(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+ g.fillStyle='#9ea1a2';g.fillRect(0,0,512,512);
+ for(let r=0;r<4;r++)for(let k=0;k<3;k++){const t=150+Math.random()*12|0;g.fillStyle=`rgb(${t+8},${t+11},${t+12})`;g.fillRect(k*171+(r%2)*60-60+3,r*128+3,165,122)}
+ g.strokeStyle='#3c3f42';g.lineWidth=5;for(let r=0;r<=4;r++){g.beginPath();g.moveTo(0,r*128);g.lineTo(512,r*128);g.stroke()}
+ for(let r=0;r<4;r++)for(let k=-1;k<4;k++){const x=k*171+(r%2)*60;g.beginPath();g.moveTo(x,r*128);g.lineTo(x,r*128+128);g.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t}
+const CT=cladTex();
+function cladMat(w,h){const t=CT.clone();t.needsUpdate=true;t.repeat.set(w/6.2,h/3.6);return new THREE.MeshStandardMaterial({map:t,roughness:.6,metalness:.1})}
+const clad=cladMat(14,6.2);
+const floorM=(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(20,10);return new THREE.MeshStandardMaterial({map:t,color:0xdedbd5,roughness:.8})})();
+const panelM=new THREE.MeshStandardMaterial({color:0xbfc2c3,roughness:.45,metalness:.45});   // ألواح RAL 7047 (مقترح)
+M.alu.color.set(0x0e0e0e);                                                                   // هيكل RAL 9005 مطفي
+const gl=new THREE.MeshStandardMaterial({color:0xa9cbd6,roughness:.03,metalness:.25,transparent:true,opacity:.24});
+const rail=new THREE.MeshStandardMaterial({color:0xcfe7ee,roughness:.05,transparent:true,opacity:.2});
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:0x3f6f8f,roughness:.35,metalness:.2}));
+sea.rotation.x=-Math.PI/2;sea.position.set(0,-42,-120);S.add(sea);
+(function(){const land=new THREE.MeshStandardMaterial({color:0x9a958a,roughness:1});
+ const b=new THREE.Mesh(new THREE.PlaneGeometry(500,160),land);b.rotation.x=-Math.PI/2;b.position.set(0,-41.9,60);S.add(b);
+ for(let i=0;i<90;i++){const w=4+Math.random()*10,h=6+Math.random()*26,x=-160+Math.random()*320,z=-5+Math.random()*130;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w*1.2),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.1,.08,.72+Math.random()*.15),roughness:.9}));
+  m.position.set(x,-42+h/2,z+15);S.add(m)}})();
 // وحدة SKYTEKS Slide: ألواح 20.6 سم موازية للحائط تنجمع نحو الحائط عند الفتح
 function sky(g,x0,W,D,h,posts){
  const u={sky:true,g:new THREE.Group(),x0,W,D,hf:h,hb:h};g.add(u.g);
@@ -43,12 +60,12 @@ function gio(g,x,z,w,h,rot,parts){const gr=new THREE.Group();gr.position.set(x,0
  box(w,.08,.1,M.alu,0,.04,0,gr);box(w,.1,.12,M.alu,0,h-.05,0,gr);return gr}
 function fixedG(g,x,z,w,h,y0,rot){const gr=new THREE.Group();gr.position.set(x,y0||0,z);gr.rotation.y=rot||0;g.add(gr);
  box(w,h,.03,gl,0,h/2,0,gr);box(w,.05,.06,M.alu,0,h,0,gr);box(w,.05,.06,M.alu,0,0,0,gr);return gr}
-function base(g,w,d,wallH){box(w+3,.2,d+1.5,floorM,w/2,-.1,d/2+.5,g);box(w+3,wallH,.3,clad,w/2,wallH/2,-.15,g)}
+function base(g,w,d,wallH){box(w+3,.35,d+1.2,floorM,w/2,-.175,d/2+.45,g);box(w+3,wallH,.3,cladMat(w+3,wallH),w/2,wallH/2,-.15,g);box(w+3,.6,d+1.4,new THREE.MeshStandardMaterial({color:0xe9e4da,roughness:.8}),w/2,-.65,d/2+.5,g);box(w+3,4.2,.3,cladMat(w+3,4.2),w/2,-3.3,-.15,g);box(w+3.6,.45,1.6,new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:.7}),w/2,wallH+.2,.5,g)}
 // ---------- المنطقة 1: الشرفة الرئيسية 10.63 × 4.10 — ثلاث وحدات Slide
 const G1=new THREE.Group(),G2=new THREE.Group(),G3=new THREE.Group();S.add(G1,G2,G3);
 (function(){const g=G1,W=10.63,D=4.10,h=2.57,w=W/3;base(g,W,D,6.2);
  box(2.4,2.3,.05,M.glass,6.4,1.15,.01,g);box(1.6,1.2,.05,M.glass,2.2,1.7,.01,g);
- box(.3,6.2,D+.8,clad,-.15,3.1,D/2+.2,g);                         // جدار جانبي
+ box(.3,6.2,D+.8,cladMat(D+.8,6.2),-.15,3.1,D/2+.2,g);                         // جدار جانبي
  for(let i=0;i<3;i++)sky(g,w*i,w,D,h,i==0?[w*.04,w-.02]:i==1?[w-.02]:[w-.02,W-.08]);
  for(let i=0;i<3;i++)gio(g,w*i+w/2,D+.02,w-.04,h,0,1);             // ثلاث فتحات أمامية
  gio(g,W+.02,D/2,4.0,h,Math.PI/2,1);                              // الجانب
@@ -57,11 +74,11 @@ const G1=new THREE.Group(),G2=new THREE.Group(),G3=new THREE.Group();S.add(G1,G2
 (function(){const g=G1;box(3.63,.08,.30,M.alu,10.63-3.63/2,2.57+.22,4.10+.30/2+.08,g);box(1.60,.08,.30,M.alu,.8,2.57+.22,4.10+.30/2+.08,g)})();
 // ---------- المنطقة 2: 3.29 × 1.71 + غيوتين أمامي 3.29 × 2.56
 (function(){const g=G2;g.position.set(30,0,0);const W=3.29,D=1.71,h=2.57;base(g,W,D,5.5);
- box(.3,5.5,D+.5,clad,-.15,2.75,D/2,g);box(.3,5.5,D+.5,clad,W+.15,2.75,D/2,g);
+ box(.3,5.5,D+.5,stoneMat(D+.5,5.5),-.15,2.75,D/2,g);box(.3,5.5,D+.5,stoneMat(D+.5,5.5),W+.15,2.75,D/2,g);
  sky(g,0,W,D,h,[]);gio(g,W/2,D+.02,W-.04,h,0,1);})();
 // ---------- المنطقة 3: الممر 4.45 × 0.84 + غيوتين 2.20 × 2 + زجاج ثابت 0.84
 (function(){const g=G3;g.position.set(50,0,0);const W=4.45,D=.84,h=2.57;base(g,W,D,5.5);
- box(.3,5.5,D+.5,clad,-.15,2.75,D/2,g);
+ box(.3,5.5,D+.5,stoneMat(D+.5,5.5),-.15,2.75,D/2,g);
  box(W,.24,D,M.alu,W/2,h+.12,D/2,g);gio(g,1.11,D+.02,2.18,h,0,1);gio(g,3.33,D+.02,2.18,h,0,1);
  fixedG(g,W+.02,D/2,.84,h,0,Math.PI/2);
 })();
