@@ -35,7 +35,7 @@ const sea=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandard
 sea.rotation.x=-Math.PI/2;sea.position.set(0,-42,-120);S.add(sea);
 (function(){const land=new THREE.MeshStandardMaterial({color:0x9a958a,roughness:1});
  const b=new THREE.Mesh(new THREE.PlaneGeometry(500,160),land);b.rotation.x=-Math.PI/2;b.position.set(0,-41.9,60);S.add(b);
- for(let i=0;i<90;i++){const w=4+Math.random()*10,h=6+Math.random()*26,x=-160+Math.random()*320,z=-5+Math.random()*130;
+ for(let i=0;i<0;i++){const w=4+Math.random()*10,h=6+Math.random()*26,x=-160+Math.random()*320,z=-5+Math.random()*130;
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w*1.2),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.1,.08,.72+Math.random()*.15),roughness:.9}));
   m.position.set(x,-42+h/2,z+15);S.add(m)}})();
 // وحدة SKYTEKS Slide: ألواح 20.6 سم موازية للحائط تنجمع نحو الحائط عند الفتح
@@ -44,7 +44,8 @@ function sky(g,x0,W,D,h,posts){
  box(W,.2,.14,M.alu,x0+W/2,h+.1,.07,u.g);                 // بروفيل الحائط
  box(W+.04,.24,.16,M.alu,x0+W/2,h+.1,D,u.g);              // الجسر الأمامي
  box(.12,.22,D,M.alu,x0+.06,h+.1,D/2,u.g); box(.12,.22,D,M.alu,x0+W-.06,h+.1,D/2,u.g);
- const l=box(W-.3,.012,.03,M.led,x0+W/2,h-.02,D-.15,u.g);leds.push(l);
+ [[W-.3,.03,x0+W/2,D-.1],[W-.3,.03,x0+W/2,.17]].forEach(a=>leds.push(box(a[0],.025,a[1],M.led,a[2],h-.005,a[3],u.g)));
+ [x0+.13,x0+W-.13].forEach(x=>leds.push(box(.03,.025,D-.3,M.led,x,h-.005,D/2,u.g)));
  const p=new THREE.PointLight(0xffd9a0,0,6,2);p.position.set(x0+W/2,h-.5,D/2);u.g.add(p);lamps.push(p);
  posts.forEach(px=>box(.15,h,.15,M.alu,px,h/2,D,u.g));
  u.n=Math.max(1,Math.round((D-.2)/.206));u.fab=new THREE.Group();u.g.add(u.fab);units.push(u);return u}
@@ -56,7 +57,7 @@ const _sf=setFabric;setFabric=function(u,t){if(u.sky)return skyPanels(u,t);_sf(u
 function gio(g,x,z,w,h,rot,parts){const gr=new THREE.Group();gr.position.set(x,0,z);gr.rotation.y=rot||0;g.add(gr);
  const n=parts||1,pw=w/n;for(let k=0;k<n;k++){const cx=-w/2+pw*(k+.5);
   box(pw-.06,h-.14,.03,gl,cx,h/2,0,gr);box(.06,h,.09,M.alu,cx-pw/2+.03,h/2,0,gr);box(.06,h,.09,M.alu,cx+pw/2-.03,h/2,0,gr);
-  box(pw,.07,.09,M.alu,cx,h*.52,0,gr);}
+  box(pw,.06,.09,M.alu,cx,h*.5,0,gr);}
  box(w,.08,.1,M.alu,0,.04,0,gr);box(w,.1,.12,M.alu,0,h-.05,0,gr);return gr}
 function fixedG(g,x,z,w,h,y0,rot){const gr=new THREE.Group();gr.position.set(x,y0||0,z);gr.rotation.y=rot||0;g.add(gr);
  box(w,h,.03,gl,0,h/2,0,gr);box(w,.05,.06,M.alu,0,h,0,gr);box(w,.05,.06,M.alu,0,0,0,gr);return gr}
@@ -69,6 +70,7 @@ const G1=new THREE.Group(),G2=new THREE.Group(),G3=new THREE.Group();S.add(G1,G2
  for(let i=0;i<3;i++)sky(g,w*i,w,D,h,i==0?[w*.04,w-.02]:i==1?[w-.02]:[w-.02,W-.08]);
  for(let i=0;i<3;i++)gio(g,w*i+w/2,D+.02,w-.04,h,0,1);             // ثلاث فتحات أمامية
  gio(g,W+.02,D/2,4.0,h,Math.PI/2,1);                              // الجانب
+ box(W+.3,1.05,.02,rail,W/2,.53,D+.25,g);box(W+.3,.05,.06,M.cap,W/2,1.07,D+.25,g);       // الدرابزين الزجاجي القائم
 })();
 // سقف ثابت 3.63×0.30 و1.60×0.30 (القطع الصغيرة المعلّمة في المخطط)
 (function(){const g=G1;box(3.63,.08,.30,M.alu,10.63-3.63/2,2.57+.22,4.10+.30/2+.08,g);box(1.60,.08,.30,M.alu,.8,2.57+.22,4.10+.30/2+.08,g)})();
@@ -82,9 +84,10 @@ const G1=new THREE.Group(),G2=new THREE.Group(),G3=new THREE.Group();S.add(G1,G2
  box(W,.24,D,M.alu,W/2,h+.12,D/2,g);gio(g,1.11,D+.02,2.18,h,0,1);gio(g,3.33,D+.02,2.18,h,0,1);
  fixedG(g,W+.02,D/2,.84,h,0,Math.PI/2);
 })();
+const _sn=setNight;setNight=function(n){_sn(n);M.led.emissiveIntensity=n?3.2:.8};
 SP.start({
- views:{p1:[[-3.5,4.8,12.5],[5.3,1.6,2]], p1side:[[15.5,4.2,9],[5.3,1.6,2]], p2:[[34.6,3.6,6.2],[31.6,1.4,.8]], p3:[[55.2,3.4,5.6],[52.2,1.4,.4]]},
- projects:[{label:'الشرفة الرئيسية',view:'p1'},{label:'شرفة 329',view:'p2'},{label:'الممر 445',view:'p3'}]
+ views:{in1:[[10.2,1.55,.9],[0,1.5,3.6]], in2:[[.6,1.55,1.0],[10.6,1.4,3.6]], p1:[[-3.5,4.8,12.5],[5.3,1.6,2]], p1side:[[15.5,4.2,9],[5.3,1.6,2]], p2:[[34.6,3.6,6.2],[31.6,1.4,.8]], p3:[[55.2,3.4,5.6],[52.2,1.4,.4]]},
+ projects:[{label:'من الداخل',view:'in1'},{label:'الشرفة الرئيسية',view:'p1'},{label:'شرفة 329',view:'p2'},{label:'الممر 445',view:'p3'}]
 });
 </script>
 </body>
