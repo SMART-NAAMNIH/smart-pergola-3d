@@ -59,17 +59,17 @@ palm(-1.5,.9,3.1);palm(6.3,.75,2.9);palm(-2.4,5.4,2.8);
 function cyp(x,z,h){const m=new THREE.Mesh(new THREE.ConeGeometry(.28,h,9),CY);m.position.set(x,h/2-.2,z);m.castShadow=true;G.add(m)}cyp(5.75,.45,2.6);cyp(-2.9,2.2,2.8);cyp(8.2,.5,2.4);
 // ===== الزجاج المنزلق: 6 ألواح لكل جهة على 3 سكك، فتح من المنتصف =====
 const sash=[];
-function side(o,ang){const g=new THREE.Group();g.position.set(...o);g.rotation.y=ang;G.add(g);const L=W-.12,H=HF-.03,n=6,w=L/n,x0=.06;
+function side(o,ang,H=HF-.03){const g=new THREE.Group();g.position.set(...o);g.rotation.y=ang;G.add(g);const L=W-.12,n=6,w=L/n,x0=.06;
  box(L,.05,.17,M.alu,x0+L/2,.025,0,g);box(L,.05,.17,M.alu,x0+L/2,H,0,g);[x0+.02,x0+L-.02].forEach(x=>box(.04,H,.17,M.alu,x,H/2,0,g));
  for(let i=0;i<n;i++){const left=i<3,k=left?i:n-1-i;const s=new THREE.Group();g.add(s);const hh=H-.08,ww=w+.03,cy=H/2;
   const gm=new THREE.Mesh(new THREE.BoxGeometry(ww-.07,hh-.1,.02),GL);gm.position.y=cy;s.add(gm);
   [-1,1].forEach(q=>{box(.045,hh,.04,M.alu,q*(ww/2-.022),cy,0,s);box(ww,.055,.04,M.alu,0,cy+q*(hh/2-.027),0,s)});
   if(k===2)[-1,1].forEach(q=>box(.022,.5,.022,STL,(left?1:-1)*(ww/2-.06),1.1,q*.045,s));
   s.position.z=(k-1)*.052;sash.push({s,x:x0+w*(i+.5),x1:x0+w*(left?.5:n-.5)})}}
-side([0,0,D],0);side([0,0,D],Math.PI/2);side([W,0,D],Math.PI/2);
+side([0,0,D],0);side([0,0,D],Math.PI/2,HF-.13);side([W,0,D],Math.PI/2,HF-.13);
 // مثلثا الزجاج الثابت فوق الجانبين
 [0,W].forEach(x=>{const sh=new THREE.Shape([[0,0],[-(D-.1),0],[-(D-.1),HB-HF-.02]].map(p=>new THREE.Vector2(...p)));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),GL);m.rotation.y=-Math.PI/2;m.position.set(x,HF+.02,D-.05);m.scale.x=1;G.add(m);
- beam(V(x,HF+.01,.03),V(x,HF+.01,D-.05),.1,.05,M.alu,G);[1.67,3.33].forEach(z=>{const h=(HB-HF)*(1-z/D);box(.05,h,.04,M.alu,x,HF+h/2,z,G)});box(.06,HB-HF,.05,M.alu,x,HF+.15,.04,G)});
+ beam(V(x,HF-.05,.02),V(x,HF-.05,D-.05),.12,.10,M.alu,G);[1.67,3.33].forEach(z=>{const h=(HB-HF)*(1-z/D);box(.05,h,.04,M.alu,x,HF+h/2,z,G)});box(.06,HB-HF,.05,M.alu,x,HF+.15,.04,G)});
 setOpen=function(t){sash.forEach(q=>q.s.position.x=q.x+(q.x1-q.x)*t)};
 SP.start({
  views:{persp:[[-3.2,2.5,11.6],[2.4,1.35,2.2]],side:[[11.2,2.3,7.0],[3.0,1.4,2.4]],inside:[[1.0,1.65,.95],[3.5,1.35,5]],front:[[2.5,1.7,12.6],[2.5,1.5,2]]},
