@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · HS-2026-2212</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>زجاج منزلق 4+12+4 · ثلاث جهات 500 سم · RAL 7016</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// الأبعاد بالمتر: الحائط z=0، الواجهة z=5، الجوانب x=0 و x=5
+const G=new THREE.Group();S.add(G);
+M.alu.color.set(0x383e42);
+const std=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const GL=new THREE.MeshStandardMaterial({color:0xbfdde2,roughness:.04,metalness:.25,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false});
+const WD=std(0x8a4e2c,.7),WH=std(0xf0f1f1,.4),TOPM=std(0xd9d6cf,.4),BLK=std(0x15171a,.3,.3),STL=std(0xb4b8bb,.3,.8),CH=std(0xa99c92,.9),CL=std(0xe6d3d3,.9),TR=std(0x5b4433,1),LF=std(0x5f7d42,.9),CY=std(0x3f6433,1);LF.side=THREE.DoubleSide;
+// حائط حجر طبيعي
+function wild(){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.fillStyle='#b9a27c';g.fillRect(0,0,1024,1024);
+ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ for(let r=0;r<15;r++){let x=-60*rnd();while(x<1024){const w=60+rnd()*85,h=66,y=r*69+rnd()*8;const t=205+rnd()*38|0;g.fillStyle=`rgb(${t},${t-20-rnd()*8|0},${t-60-rnd()*18|0})`;
+  g.beginPath();const n=8;for(let k=0;k<n;k++){const a=k/n*6.283+.3,q=.82+rnd()*.24;const px=x+w/2+Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),.55)*w/2*q,py=y+h/2+Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),.55)*h/2*q;k?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();g.fill();
+  for(let i=0;i<30;i++){g.fillStyle=`rgba(110,85,50,${rnd()*.13})`;g.fillRect(x+rnd()*w,y+rnd()*h,5,3)}x+=w+3}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t}
+const wt=wild();wt.repeat.set(5,2.2);box(17,6.5,.5,new THREE.MeshStandardMaterial({map:wt,roughness:1}),2.5,3.0,-.25,G);
+// أرض، عشب، مصطبة
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(40,30),std(0x86694a,1));gr.rotation.x=-Math.PI/2;gr.position.set(2.5,-.2,8);gr.receiveShadow=true;G.add(gr);
+box(5,.06,5.2,std(0x3f7a2a,1),8.0,-.15,2.6,G);
+const ft=TT.clone();ft.needsUpdate=true;ft.repeat.set(7,7);box(5.6,.2,5.5,new THREE.MeshStandardMaterial({map:ft,roughness:.7}),2.5,-.1,2.75,G);
+// البرجولا القائمة
+const HB=3.0,HF=2.7,D=5,W=5,rail=.10;
+box(.12,HF,.12,M.alu,0,HF/2,D,G);box(.12,HF,.12,M.alu,W,HF/2,D,G);
+box(W+.12,.2,.12,M.alu,W/2,HF+.1,D,G);
+[0,W].forEach(x=>beam(V(x,HB+.1,0),V(x,HF+.1,D),.1,.2,M.alu,G));
+[1.25,2.5,3.75].forEach(z=>{const y=HB-(HB-HF)*z/D;box(W,.07,.05,M.alu,W/2,y+.06,z,G)});
+for(let i=0;i<72;i++){const x=.09+i*(W-.18)/71;beam(V(x,HB+.12,.02),V(x,HF+.12,D-.08),.045,.03,WD,G)}
+const cv2=new THREE.Mesh(new THREE.PlaneGeometry(W+.3,5.15),new THREE.MeshStandardMaterial({color:0xdfe4e4,roughness:.4,transparent:true,opacity:.55,side:THREE.DoubleSide}));cv2.position.set(W/2,(HB+HF)/2+.23,D/2+.05);cv2.rotation.x=-Math.PI/2+Math.atan((HB-HF)/D);G.add(cv2);
+for(let i=0;i<2;i++){const p=new THREE.PointLight(0xffd9a0,0,8,2);p.position.set(1.5+i*2,2.3,2.4);G.add(p);lamps.push(p)}
+[[0.35,1.9],[4.65,1.9]].forEach(([x,y])=>{const m=box(.08,.28,.08,M.led,x,y,.06,G)});
+// المطبخ
+box(3.9,.86,.62,WH,2.35,.43,.33,G);box(3.95,.05,.66,TOPM,2.35,.885,.34,G);
+[1.75,2.75].forEach(x=>box(.55,.7,.02,BLK,x,.45,.65,G));
+box(.85,.32,.55,STL,.85,1.07,.35,G);box(.8,.03,.03,BLK,.85,1.05,.65,G);
+box(.98,.58,.05,BLK,2.85,1.38,.1,G);
+// طاولة وكراسي
+box(2.6,.05,1.05,CL,2.6,.76,2.75,G);[[1.6,2.75],[3.6,2.75]].forEach(([x,z])=>{box(.08,.74,.8,BLK,x,.37,z,G)});
+function chair(x,z,r){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r;G.add(g);box(.48,.09,.48,CH,0,.47,0,g);box(.48,.5,.08,CH,0,.75,.22,g);[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].forEach(([a,b])=>beam(V(a*.4,.43,b*.4),V(a,0,b),.025,.025,BLK,g))}
+[1.75,2.6,3.45].forEach(x=>{chair(x,3.6,0);chair(x,1.9,Math.PI)});chair(4.35,2.75,Math.PI/2);chair(.85,2.75,-Math.PI/2);
+// نخيل وسرو
+function palm(x,z,h){const m=new THREE.Mesh(new THREE.CylinderGeometry(.24,.34,h,10),TR);m.position.set(x,h/2-.2,z);m.castShadow=true;G.add(m);
+ for(let i=0;i<22;i++){const a=i*2.4,up=.5+(i%4)*.35;let q=V(x,h-.2,z);for(let k=1;k<=7;k++){const s=k*.27,n=V(x+Math.cos(a)*s,h-.2+up*s-.34*s*s,z+Math.sin(a)*s);beam(q,n,.34*(1-k/9),.015,LF,G);q=n}}}
+palm(-1.5,.9,3.1);palm(6.3,.75,2.9);palm(-2.4,5.4,2.8);
+function cyp(x,z,h){const m=new THREE.Mesh(new THREE.ConeGeometry(.28,h,9),CY);m.position.set(x,h/2-.2,z);m.castShadow=true;G.add(m)}cyp(5.75,.45,2.6);cyp(-2.9,2.2,2.8);cyp(8.2,.5,2.4);
+// ===== الزجاج المنزلق: 6 ألواح لكل جهة على 3 سكك، فتح من المنتصف =====
+const sash=[];
+function side(o,ang){const g=new THREE.Group();g.position.set(...o);g.rotation.y=ang;G.add(g);const L=W-.12,H=HF-.03,n=6,w=L/n,x0=.06;
+ box(L,.05,.17,M.alu,x0+L/2,.025,0,g);box(L,.05,.17,M.alu,x0+L/2,H,0,g);[x0+.02,x0+L-.02].forEach(x=>box(.04,H,.17,M.alu,x,H/2,0,g));
+ for(let i=0;i<n;i++){const left=i<3,k=left?i:n-1-i;const s=new THREE.Group();g.add(s);const hh=H-.08,ww=w+.03,cy=H/2;
+  const gm=new THREE.Mesh(new THREE.BoxGeometry(ww-.07,hh-.1,.02),GL);gm.position.y=cy;s.add(gm);
+  [-1,1].forEach(q=>{box(.045,hh,.04,M.alu,q*(ww/2-.022),cy,0,s);box(ww,.055,.04,M.alu,0,cy+q*(hh/2-.027),0,s)});
+  if(k===2)[-1,1].forEach(q=>box(.022,.5,.022,STL,(left?1:-1)*(ww/2-.06),1.1,q*.045,s));
+  s.position.z=(k-1)*.052;sash.push({s,x:x0+w*(i+.5),x1:x0+w*(left?.5:n-.5)})}}
+side([0,0,D],0);side([0,0,D],Math.PI/2);side([W,0,D],Math.PI/2);
+// مثلثا الزجاج الثابت فوق الجانبين
+[0,W].forEach(x=>{const sh=new THREE.Shape([[0,0],[-(D-.1),0],[-(D-.1),HB-HF-.02]].map(p=>new THREE.Vector2(...p)));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),GL);m.rotation.y=-Math.PI/2;m.position.set(x,HF+.02,D-.05);m.scale.x=1;G.add(m);
+ beam(V(x,HF+.01,.03),V(x,HF+.01,D-.05),.1,.05,M.alu,G);[1.67,3.33].forEach(z=>{const h=(HB-HF)*(1-z/D);box(.05,h,.04,M.alu,x,HF+h/2,z,G)});box(.06,HB-HF,.05,M.alu,x,HF+.15,.04,G)});
+setOpen=function(t){sash.forEach(q=>q.s.position.x=q.x+(q.x1-q.x)*t)};
+SP.start({
+ views:{persp:[[-3.2,2.5,11.6],[2.4,1.35,2.2]],side:[[11.2,2.3,7.0],[3.0,1.4,2.4]],inside:[[1.0,1.65,.95],[3.5,1.35,5]],front:[[2.5,1.7,12.6],[2.5,1.5,2]]},
+ projects:[{label:'المنظر العام',view:'persp'},{label:'الجانب والمثلث',view:'side'},{label:'من الداخل',view:'inside'}],
+ labels:{open:'فتح الزجاج'}
+});
+</script>
+</body>
+</html>
