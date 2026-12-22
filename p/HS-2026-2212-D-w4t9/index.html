@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · تصميم ثلاثي الأبعاد · HS-2026-2212-D</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>RTS 1300 PVC · 700×500 سم · بدون أعمدة أمامية</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+const G=new THREE.Group();S.add(G);sun.position.set(9,14,-7);
+const std=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const wall=std(0xb9ab95),cap=std(0xa8947a,.8),wood=std(0x6b645c,.95),br=std(0x8fa394,.6,.2),roof=std(0x77726a,1);
+M.alu.color.set(0xc9b98f);M.fab.color.set(0xd2cbb8);
+(function(){const g=G;
+ box(60,.2,30,roof,3.5,-.42,-15.5,g);box(60,.2,30,roof,3.5,-.42,20.4,g);box(26,.2,6.5,roof,-13.8,-.42,2.6,g);
+ box(8.2,3.3,.5,wall,3.5,-1.71,-.3,g);box(8.3,.06,.6,cap,3.5,-.03,-.25,g);
+ box(7.9,3.3,.45,wall,3.5,-1.71,5.12,g);box(7.9,.06,.5,cap,3.5,-.03,5.1,g);
+ box(12,1.5,.25,wall,3,.72,5.5,g);box(12.1,.07,.35,cap,3,1.5,5.5,g);
+ box(.45,3.3,5.5,wall,-.24,-1.71,2.5,g);box(.5,.06,5.5,cap,-.24,-.03,2.5,g);
+ box(.25,1.5,5.9,wall,-.7,.72,2.6,g);box(.35,.07,6,cap,-.7,1.5,2.6,g);
+ box(.45,3.3,5.5,wall,7.24,-1.71,2.5,g);box(.5,.06,5.5,cap,7.24,-.03,2.5,g);
+ box(26,.2,6.5,roof,20.4,-.42,2.6,g);
+ box(.8,.6,.35,std(0xf2f2f0,.5),8.5,0,4.1,g);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(7,5),new THREE.MeshStandardMaterial({map:(()=>{const t=TT.clone();t.needsUpdate=true;t.repeat.set(9,6);return t})(),roughness:.8}));
+ fl.rotation.x=-Math.PI/2;fl.position.set(3.5,-3.2,2.5);fl.receiveShadow=true;g.add(fl);
+ [1.2,3.4,5.6].forEach(x=>{box(1.5,2.1,.05,M.dark,x,-2.1,4.86,g);for(let i=0;i<9;i++)box(1.4,.05,.05,std(0x50565b,.6),x,-3+i*.22,4.83,g)});
+ [1.55,1.95].forEach(x=>box(.2,3,.2,std(0xf1ede5),x,-1.7,4.3,g));
+ for(let i=0;i<6;i++){const z=2+i*.5;box(6.9,.24,.14,wood,3.5,-.26,z,g);[.1,6.9].forEach(x=>box(.2,.25,.16,br,x,-.26,z,g))}
+ const gp=box(6.95,.03,1.65,new THREE.MeshStandardMaterial({color:0xa9c1c4,roughness:.35,transparent:true,opacity:.75}),3.5,-.13,.85,g);
+ box(7,.1,.08,std(0xb98d6c),3.5,-.13,1.7,g);
+})();
+const W=7,D=5,tp=z=>.84-.60*z/D;
+const u={g:new THREE.Group(),fab:new THREE.Group()};G.add(u.g);u.g.add(u.fab);
+const X=[.05,3.5,6.95],steel=std(0xc9b98f,.55,.3);
+X.forEach(x=>{beam(V(x,tp(0)-.07,0),V(x,tp(5.12)-.07,5.12),.07,.14,M.alu,u.g);
+ box(.1,.6,.1,steel,x,.3,.02,u.g);box(.24,.02,.24,steel,x,.01,.02,u.g)});
+box(W,.1,.1,steel,W/2,.65,.02,u.g);
+box(W,.14,.16,M.alu,W/2,.07,4.95,u.g);
+[1.2,2.5,3.8].forEach(z=>[[.09,3.46],[3.54,6.91]].forEach(([a,b])=>{const y=tp(z)-.13;box(b-a,.03,.05,M.alu,(a+b)/2,y,z,u.g);leds.push(box(b-a-.1,.012,.03,M.led,(a+b)/2,y-.02,z,u.g));
+ const p=new THREE.PointLight(0xffe2b8,0,7,2);p.position.set((a+b)/2,y-.7,z);u.g.add(p);if(z!==2.5)lamps.push(p)}));
+units.push(u);
+setFabric=function(u,t){u.fab.clear();const n=10,cover=Math.max(.5,(D-.05)*(1-t)),bay=cover/n,sag=Math.min(.28,.03+t*.3),pos=[],idx=[],q=n*10;
+ for(let j=0;j<=q;j++){const z=cover*j/q,f=(j%10)/10,y=tp(z)+.02-sag*Math.sin(Math.PI*f);[.02,W-.02].forEach(x=>pos.push(x,y,z))}
+ for(let j=0;j<q;j++){const a=j*2;idx.push(a,a+2,a+1,a+2,a+3,a+1)}
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setIndex(idx);gg.computeVertexNormals();
+ const m=new THREE.Mesh(gg,M.fab);m.castShadow=m.receiveShadow=true;u.fab.add(m);
+ for(let k=1;k<=n;k++){const z=bay*k;box(W-.1,.035,.04,M.alu,W/2,tp(z)-.01,z,u.fab)}};
+SP.start({
+ views:{all:[[11.5,4.6,-5.6],[3.5,.1,2.3]],side:[[13,4.4,1.2],[3.6,-.2,2.6]],posts:[[8.6,1.5,-3.2],[4,.35,1]],inside:[[6.4,-1.9,.5],[2.6,.05,3.4]]},
+ projects:[{label:'منظر عام',view:'all'},{label:'الأعمدة الخلفية',view:'posts'},{label:'من الأسفل',view:'inside'}]
+});
+</script>
+</body>
+</html>
