@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · הדמיה תלת־ממדית · HS-2026-2212-C</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>RTS 1400 PVC · 700×550 ס"מ · עמודי ברזל אחוריים</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+// מטרים: קו המבנה z=0, הפרגולה x=0..7, z=0.1..5.6
+const G=new THREE.Group();S.add(G);
+const std=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+M.alu.color.set(0x383e42);
+function stripes(base,line,n,v){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);g.fillStyle=line;
+ for(let i=0;i<n;i++){const p=i*256/n;v?g.fillRect(p,0,256/n*.35,256):g.fillRect(0,p,256,3)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+const clad=(w)=>{const t=stripes('#6b3f30','#3a2019',8,true);t.repeat.set(w/.5,1);return new THREE.MeshStandardMaterial({map:t,roughness:.8})};
+(function(){const g=G;
+ const dt=stripes('#a9745c','#7d5341',6,false);dt.repeat.set(1,9);
+ box(14,.1,7.6,new THREE.MeshStandardMaterial({map:dt,roughness:.85}),4.2,-.05,3.6,g);
+ const gr=new THREE.Mesh(new THREE.PlaneGeometry(60,60),std(0xb9b48f,1));gr.rotation.x=-Math.PI/2;gr.position.set(4,-.12,0);gr.receiveShadow=true;g.add(gr);
+ box(7.6,2.7,3,clad(7.6),3.2,1.35,-1.5,g); box(3,2.55,3,clad(3),8.5,1.275,-1.6,g); box(3,3,3,clad(3),-1.6,1.5,-2,g);
+ box(7.7,.1,3.1,std(0x8e2f2a),3.2,2.75,-1.5,g); box(3.1,.1,3.1,std(0x8e2f2a),8.5,2.6,-1.6,g);
+ const sh=stripes('#4a4d50','#34373a',14,false);
+ box(2.3,1,.06,new THREE.MeshStandardMaterial({map:sh,roughness:.6}),4.9,1.6,.01,g); box(2.45,.06,.25,std(0xa8743f),4.9,1.07,.08,g);
+ box(.85,2.1,.06,std(0x25282b),7.5,1.05,-.09,g);
+ box(1.4,.95,.06,M.glass,8.9,1.55,-.09,g); box(1.5,.16,.14,std(0x4a4d50),8.9,2.1,-.05,g);
+ // railing
+ const rm=std(0x5d6a6d,.6,.3);box(13.8,.07,.1,rm,4.2,1.1,7.2,g);
+ for(let x=-2.6;x<=11.1;x+=1.7)box(.06,1.1,.06,rm,x,.55,7.2,g);
+ const mesh=new THREE.MeshStandardMaterial({color:0x7d8a8d,transparent:true,opacity:.35});box(13.7,.95,.02,mesh,4.2,.55,7.2,g).castShadow=false;
+ // aviary frame, right
+ for(let z=-3;z<=6;z+=1.5)box(.07,3.4,.07,rm,12,1.7,z,g);
+ [.05,1.7,3.4].forEach(y=>box(.06,.06,9,rm,12,y,1.5,g));
+ const am=mesh.clone();am.opacity=.25;box(.02,3.4,9,am,12,1.7,1.5,g).castShadow=false;
+ // bench
+ box(.45,.08,3,std(0xc77a3a),11.3,.45,1.6,g);box(.08,.5,3,std(0xc77a3a),11.6,.75,1.6,g);
+ // trees
+ [[-5,-7,3],[0,-9,3.6],[6,-10,3.2],[13,-6,4]].forEach(([x,z,h])=>{box(.25,h,.25,std(0x8a7763),x,h/2,z,g);[[0,0,1.6],[1,-.4,1.2],[-1,.3,1.25]].forEach(([a,b,r])=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,2),std(0x5f7a48,1));m.position.set(x+a,h+b+.4,z);m.castShadow=true;g.add(m)})});
+ // tables
+ [[1.8,3.2],[5.2,3.2]].forEach(([x,z])=>{box(1.3,.05,.8,std(0xb98a5a),x,.74,z,g);box(.08,.72,.08,M.dark,x,.36,z,g);[-.45,.45].forEach(a=>[-.75,.75].forEach(b=>{box(.42,.05,.42,M.dark,x+a,.45,z+b,g);box(.42,.45,.04,M.dark,x+a,.68,z+b+Math.sign(b)*.2,g);box(.05,.45,.05,M.dark,x+a,.22,z+b,g)}))});
+})();
+// ---- RTS 1400: 3 מסילות, מרזב קדמי, 3 עמודים קדמיים, שלד ברזל אחורי עצמאי
+const W=7,Z0=.12,D=5.5,ZF=Z0+D,railY=z=>3.30-(3.30-2.64)*(z-Z0)/D;
+const u={g:new THREE.Group(),fab:new THREE.Group()};G.add(u.g);u.g.add(u.fab);
+const X=[.05,3.5,6.95],steel=std(0x383e42,.55,.4);
+X.forEach(x=>{beam(V(x,railY(Z0)-.07,Z0),V(x,railY(ZF+.0)-.07,ZF),.10,.14,M.alu,u.g);
+ box(.1,3.06,.1,steel,x,1.53,Z0,u.g);box(.24,.02,.24,steel,x,.01,Z0,u.g);
+ box(.125,2.4,.125,M.alu,x,1.2,ZF-.28,u.g);box(.22,.02,.22,M.alu,x,.01,ZF-.28,u.g)});
+box(W,.1,.1,steel,W/2,3.11,Z0,u.g);
+box(W,.17,.16,M.alu,W/2,2.485,ZF-.28,u.g);
+[1.3,2.6,3.9].forEach(z=>[[.09,3.46],[3.54,6.91]].forEach(([a,b])=>{const y=railY(z)-.13;box(b-a,.03,.05,M.alu,(a+b)/2,y,z,u.g);const l=box(b-a-.1,.012,.03,M.led,(a+b)/2,y-.02,z,u.g);leds.push(l);
+ const p=new THREE.PointLight(0xffe2b8,0,6,2);p.position.set((a+b)/2,y-.35,z);u.g.add(p);if(z!==2.6)lamps.push(p)}));
+units.push(u);
+setFabric=function(u,t){u.fab.clear();const n=10,full=D-.05,cover=Math.max(.5,full*(1-t)),bay=cover/n,sag=Math.min(.28,.03+t*.3),pos=[],idx=[],q=n*10;
+ for(let j=0;j<=q;j++){const z=Z0+cover*j/q,f=(j%10)/10,y=railY(z)+.05-sag*Math.sin(Math.PI*f);[.02,W-.02].forEach(x=>pos.push(x,y,z))}
+ for(let j=0;j<q;j++){const a=j*2;idx.push(a,a+2,a+1,a+2,a+3,a+1)}
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setIndex(idx);gg.computeVertexNormals();
+ const m=new THREE.Mesh(gg,M.fab);m.castShadow=m.receiveShadow=true;u.fab.add(m);
+ for(let k=1;k<=n;k++){const z=Z0+bay*k;box(W-.1,.035,.04,M.alu,W/2,railY(z)-.01,z,u.fab)}};
+SP.start({
+ views:{all:[[-4.6,4.3,12.6],[3.8,1.3,2]],side:[[14.6,3.4,10.6],[3.8,1.5,2.2]],inside:[[1.3,1.65,6.7],[4.3,2.0,1]],front:[[3.5,2.4,14.5],[3.5,1.5,1]]},
+ projects:[{label:'מבט כללי',view:'all'},{label:'מתחת לפרגולה',view:'inside'}],
+ labels:{open:'פתיחת הגג',night:'לילה'}
+});
+</script>
+</body>
+</html>
