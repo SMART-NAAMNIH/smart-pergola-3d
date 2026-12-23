@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Smart Pergola · הדמיה תלת־ממדית · HS-2026-2312</title>
+<link rel="stylesheet" href="../../viewer/viewer.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><div><b>SMART</b> Pergola<small>הרצליה · RTS 1300 PVC · 700×400 ס"מ · RAL 7016</small></div></div>
+<div class="panel" id="panel"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../../viewer/engine.js"></script>
+<script>
+const mt=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r||.9,metalness:m||0});
+const W=mt(0xb9b8b3),FL=mt(0x4a4845,.8),COP=mt(0x9fb09a,.7),STEP=mt(0x7fa391,.6),BLK=mt(0x1d1f21,.5,.2),CUSH=mt(0xd8d6cf),WOOD=mt(0x6b4630,.7),LEAF=mt(0x35562a),LEAF2=mt(0x4a6b2f),GRS=mt(0x6b7a52);
+const WATER=new THREE.MeshStandardMaterial({color:0x5fa090,roughness:.08,metalness:.2,transparent:true,opacity:.62});
+M.alu.color.set(0x383e42);M.fab.color.set(0xe3e2dc);
+const g=new THREE.Group();S.add(g);
+// ground around pool (pool: x -1.5..6.6, z .95..3.55)
+box(26,.1,16,GRS,4,-1.55,3,g);box(26,1.5,9,GRS,4,-.77,8.48,g);
+box(14,1.5,.95,FL,3.5,-.75,.475,g); box(3.9,1.5,2.6,FL,8.55,-.75,2.25,g); box(14,1.5,.5,FL,3.5,-.75,3.8,g); box(2,1.5,2.6,FL,-2.5,-.75,2.25,g);
+box(8.7,.06,.3,COP,2.55,.02,.82,g); box(.3,.06,2.75,COP,6.75,.02,2.25,g); box(.3,.06,2.75,COP,-1.65,.02,2.25,g);
+box(8.1,.05,2.6,STEP,2.55,-1.4,2.25,g);
+[0,1,2,3].forEach(i=>box(.5,.95-.24*i+.2,2.6,STEP,6.35-.5*i,-1.4+(.95-.24*i+.2)/2,2.25,g));
+box(8.1,.02,2.6,WATER,2.55,-.12,2.25,g).castShadow=false;
+// house wall
+box(14,6,.3,W,3.5,3,-.15,g);
+box(4.2,2.3,.04,M.glass,2.6,1.15,.01,g);[.5,1.9,3.3,4.7].forEach(x=>box(.06,2.3,.07,BLK,x,1.15,.02,g));
+box(1.6,1.3,.04,M.glass,1.6,4.7,.01,g);box(1.6,1.3,.04,M.glass,5.4,4.7,.01,g);
+// garden wall (posts stand on it) + TV wall
+const HW=2.0;
+box(14,HW,.25,W,3.5,HW/2,3.85,g); box(.25,2.2,4,W,10.5,1.1,1.98,g);
+box(.06,.93,1.65,BLK,10.34,1.35,1.9,g);
+// existing fixed louver pergola above the seating area
+[[7.6,.06],[10.4,.06]].forEach(()=>0);
+box(2.9,.16,.1,BLK,9.05,2.62,.1,g);box(2.9,.16,.1,BLK,9.05,2.62,3.85,g);box(.1,.16,3.8,BLK,7.62,2.62,1.98,g);box(.1,.16,3.8,BLK,10.48,2.62,1.98,g);
+for(let x=7.75;x<10.4;x+=.13)box(.04,.1,3.7,BLK,x,2.62,1.98,g);
+box(.1,.54,.1,BLK,7.65,2.27,3.85,g);box(.1,.54,.1,BLK,10.45,2.27,3.85,g);
+// seating
+box(.75,.35,2.2,BLK,7.9,.25,2.3,g);box(.7,.14,2.1,CUSH,7.95,.48,2.3,g);box(.14,.42,2.2,BLK,7.55,.55,2.3,g);
+box(.95,.05,1.5,WOOD,9.2,.74,.95,g);[[8.8,.3],[9.6,.3],[8.8,1.6],[9.6,1.6]].forEach(p=>box(.05,.74,.05,BLK,p[0],.37,p[1],g));
+// trees behind the wall
+[[12.2,.6,1.2],[12.4,2.6,1.5],[11.9,4.8,1.6]].forEach((t,i)=>{box(.16,3,.16,WOOD,t[0],0,t[1],g);
+ for(let k=0;k<7;k++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(t[2]*(.45+.08*(k%3)),1),k%2?LEAF:LEAF2);m.position.set(t[0]+Math.sin(k*2.4)*.7,1.9+k*.28,t[1]+.3+Math.cos(k*2.4)*.45);m.castShadow=true;g.add(m)}});
+// RTS 1300: 7.00 x 4.00, wall 3.00, front underside 2.28, 3 rails, 3 short posts, LED across the width
+(function(){
+ const X=0,WD=7,D=4,hb=2.9,hf=2.44,ZG=3.82,u={g:new THREE.Group(),x0:X,W:WD,D:D,hf:hf,hb:hb};g.add(u.g);
+ const H=z=>hb+(hf-hb)*z/D,A=M.alu;
+ box(WD,.2,.12,A,X+WD/2,hb-.02,.06,u.g);
+ box(WD,.17,.15,A,X+WD/2,H(ZG)-.155,ZG,u.g);
+ [.05,3.5,6.95].forEach(x=>{beam(V(x,hb,.06),V(x,hf,D),.07,.14,A,u.g);const y=H(ZG)-.24;box(.135,y-HW,.135,A,x<1?.07:x>6?6.93:x,HW+(y-HW)/2,ZG,u.g);box(.24,.02,.24,A,x<1?.1:x>6?6.9:x,HW+.01,ZG,u.g)});
+ [.8,1.6,2.4,3.2].forEach(z=>{leds.push(box(WD-.16,.015,.035,M.led,X+WD/2,H(z)-.035,z,u.g))});
+ [1.2,3.5,5.8].forEach(x=>{const p=new THREE.PointLight(0xffe2b8,0,6,2);p.position.set(x,2.25,2);u.g.add(p);lamps.push(p)});
+ u.fab=new THREE.Group();u.g.add(u.fab);u.H=H;u.n=3;units.push(u);
+})();
+// PVC fabric: clean top between the rails, carrier bars underneath
+window.setFabric=function(u,t){u.fab.clear();const cv=Math.max(.35,3.7*(1-t)),nb=7,bay=cv/nb,sag=.015+Math.min(.3,(.53-bay)*.62);
+ [[.09,3.46],[3.54,6.91]].forEach(([a,b])=>{const pos=[],idx=[],N=nb*10;
+  for(let j=0;j<=N;j++){const z=.12+cv*j/N,y=u.H(z)+.05-sag*Math.sin(Math.PI*(j%10)/10);pos.push(a,y,z,b,y,z)}
+  for(let j=0;j<N;j++){const k=j*2;idx.push(k,k+2,k+1,k+2,k+3,k+1)}
+  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setIndex(idx);q.computeVertexNormals();
+  const m=new THREE.Mesh(q,M.fab);m.castShadow=true;u.fab.add(m);
+  for(let k=0;k<=nb;k++){const z=.12+bay*k;box(b-a,.03,.035,M.alu,(a+b)/2,u.H(z)+.025,z,u.fab)}})};
+SP.start({labels:{open:'פתיחת הגג',night:'לילה'},
+ views:{gen:[[-3.6,4.7,6.9],[3.9,1.5,1.7]],site:[[-3.1,1.75,1.5],[6,1.95,2.3]],posts:[[9.6,5.4,8.4],[3.6,1.7,2]]},
+ projects:[{label:'מבט כללי',view:'gen'},{label:'מבט מהבריכה',view:'site'},{label:'העמודים על החומה',view:'posts'}]});
+</script>
+</body>
+</html>
